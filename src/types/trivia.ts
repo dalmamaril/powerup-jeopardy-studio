@@ -95,6 +95,7 @@ export interface GameConfig {
   answeringMode: 'everyone' | 'classic';
   answerInputMode: 'phone_text' | 'whiteboard';
   wrongPenalty: boolean;
+  dailyDoubleWrongPenalty: boolean;
   enableDailyDoubles: boolean;
   enableCategorySlideshow: boolean;
   preTimerSec: number;

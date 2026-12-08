@@ -96,6 +96,7 @@ export default function App() {
     answeringMode: 'everyone',
     answerInputMode: 'phone_text',
     wrongPenalty: false,
+    dailyDoubleWrongPenalty: true,
     enableDailyDoubles: true,
     enableCategorySlideshow: true,
     preTimerSec: 15,
@@ -227,7 +228,13 @@ export default function App() {
         if (Array.isArray(parsed.savedRounds)) {
           setSavedRounds(parsed.savedRounds);
         }
-        if (parsed.config) setConfig((prev) => ({ ...prev, ...parsed.config }));
+        if (parsed.config) {
+          setConfig((prev) => ({
+            ...prev,
+            ...parsed.config,
+            dailyDoubleWrongPenalty: parsed.config.dailyDoubleWrongPenalty ?? true
+          }));
+        }
         if (Array.isArray(parsed.lobbyPlayers) && parsed.lobbyPlayers.length) {
           setLobbyPlayers(parsed.lobbyPlayers);
         }

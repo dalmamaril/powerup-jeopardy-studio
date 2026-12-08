@@ -238,6 +238,10 @@ export function computePlayerDelta(
   const mult = !q.isFinalWager && !q.isDailyDoubleActive && isDoubled ? 2 : 1;
 
   if (isRight) return basePts * mult;
-  const penaltyEnabled = q.isFinalWager ? game.config.finalWrongPenalty : game.config.wrongPenalty;
+  const penaltyEnabled = q.isFinalWager
+    ? game.config.finalWrongPenalty
+    : q.isDailyDoubleActive
+    ? (game.config.dailyDoubleWrongPenalty ?? true)
+    : game.config.wrongPenalty;
   return penaltyEnabled ? -(basePts * mult) : 0;
 }

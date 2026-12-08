@@ -223,7 +223,8 @@ export function SettingsView({
 
           <div className="space-y-2.5">
             {[
-              { key: 'wrongPenalty' as const, title: 'Wrong-Answer Point Penalty', desc: 'Deduct points on wrong answers' },
+              { key: 'wrongPenalty' as const, title: 'Wrong-Answer Point Penalty', desc: 'Deduct points on wrong answers for standard clues' },
+              { key: 'dailyDoubleWrongPenalty' as const, title: 'Daily Double Wrong-Answer Penalty', desc: 'Deduct wager on wrong Daily Double answers even if standard penalty is off' },
               { key: 'enableDailyDoubles' as const, title: 'Enable Daily Doubles', desc: 'Powers are locked out during Daily Double wagers' },
               { key: 'enableCategorySlideshow' as const, title: 'Category Reveal Slideshow', desc: 'Introduce categories one by one before each board' },
               { key: 'finalWrongPenalty' as const, title: 'Final Wager Wrong Deduction', desc: 'Subtract wager if wrong in Final Wager rounds' }
