@@ -48,6 +48,39 @@ import type {
   ToastMessage
 } from './types/trivia';
 
+const ROOM_CODE_STORAGE_KEY = 'powerup_jeopardy_room_code_v1';
+
+function getOrCreatePersistentRoomCode(): string {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const urlRoom = (params.get('room') || '').trim().toUpperCase();
+    if (/^[A-Z0-9]{4}$/.test(urlRoom)) {
+      localStorage.setItem(ROOM_CODE_STORAGE_KEY, urlRoom);
+      return urlRoom;
+    }
+    const saved = (localStorage.getItem(ROOM_CODE_STORAGE_KEY) || '').trim().toUpperCase();
+    if (/^[A-Z0-9]{4}$/.test(saved)) {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('room') !== saved) {
+        url.searchParams.set('room', saved);
+        window.history.replaceState({}, '', url.toString());
+      }
+      return saved;
+    }
+  } catch {}
+
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  try {
+    localStorage.setItem(ROOM_CODE_STORAGE_KEY, code);
+    const url = new URL(window.location.href);
+    url.searchParams.set('room', code);
+    window.history.replaceState({}, '', url.toString());
+  } catch {}
+  return code;
+}
+
 export default function App() {
   const [decks, setDecks] = useState<GameDeck[]>(() => loadStarterDecks());
   const [questionFolders, setQuestionFolders] = useState<CategoryFolder[]>(() =>
@@ -115,7 +148,12 @@ export default function App() {
   } | null>(null);
 
   // PeerJS Multi-Device Sync
-  const [roomCode, setRoomCode] = useState('');
+  const [roomCode, setRoomCode] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get('mode');
+    if (mode === 'phone' || mode === 'host') return '';
+    return getOrCreatePersistentRoomCode();
+  });
   const [hostSecretPin, setHostSecretPin] = useState('');
   const [showHostPin, setShowHostPin] = useState(false);
   const [claimedSeats, setClaimedSeats] = useState<Record<string, string>>({}); // playerId -> conn.peer
@@ -615,9 +653,7 @@ export default function App() {
       return;
     }
 
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let code = '';
-    for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    const code = getOrCreatePersistentRoomCode();
     const generatedPin = String(Math.floor(1000 + Math.random() * 9000));
     setRoomCode(code);
     setHostSecretPin(generatedPin);
@@ -1299,6 +1335,22 @@ export default function App() {
           </nav>
 
           <div className="flex items-center gap-2">
+            {roomCode && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (roomCode !== 'OFFLINE') {
+                    navigator.clipboard?.writeText(roomCode);
+                    addToast(`Room code ${roomCode} copied!`, 'success');
+                  }
+                }}
+                className="px-2.5 py-1 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-[11px] font-mono text-sky-200 transition flex items-center gap-1.5"
+                title="Click to copy Room Code"
+              >
+                <span className="text-sky-400 font-sans font-bold uppercase tracking-wider text-[10px]">Room:</span>
+                <strong className="text-white text-xs tracking-widest">{roomCode}</strong>
+              </button>
+            )}
             {hostSecretPin && (
               <button
                 onClick={() => setShowHostPin((prev) => !prev)}
