@@ -253,6 +253,7 @@ export default function App() {
         return {
           phase: 'lobby',
           answerInputMode: cfg.answerInputMode || 'phone_text',
+          powerQuantities: cfg.powerQuantities,
           players: lp.map((p) => ({
             id: p.id,
             name: p.name,
@@ -304,6 +305,7 @@ export default function App() {
         isDailyDouble: g.activeClue ? !!g.activeClue.isDailyDoubleActive : false,
         finalZeroCap: g.config.finalZeroCap || 1000,
         answerInputMode: g.config.answerInputMode || 'phone_text',
+        powerQuantities: g.config.powerQuantities,
         hostSecrets,
         players: g.players.map((p) => {
           const armedList = (ts?.armedPowers || []).filter((ap) => ap.casterId === p.id);

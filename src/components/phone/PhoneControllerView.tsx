@@ -128,19 +128,40 @@ export function PhoneControllerView({
   const armedList: Array<{ powerId: PowerId; targets: string[]; locked?: boolean }> = me.armedPowersList || [];
   const hasClearablePowers = armedList.some((ap) => !ap.locked);
 
-  const allowedPowers: PowerId[] =
-    snap.isFinalWager || snap.isDailyDouble
-      ? []
-      : POWER_KEYS.filter((k) => {
-          const alreadyLocked = armedList.some((ap) => ap.powerId === k && ap.locked);
-          if (alreadyLocked) return true;
-          if ((me.powers[k] || 0) <= 0) return false;
-          if (isPre) return k === 'double' || k === 'freeze' || k === 'shield';
-          if (isAnswering) {
-            return k === 'copy' || k === 'swap' || k === 'shield';
-          }
-          return false;
-        });
+  const configuredQuantities: Record<PowerId, number> = snap.powerQuantities || {
+    double: 0,
+    freeze: 0,
+    copy: 0,
+    swap: 0,
+    shield: 0
+  };
+
+  // Show only powers configured (> 0) for this game; hide any set to 0 in Settings
+  const visiblePowers: PowerId[] = POWER_KEYS.filter(
+    (k) => (configuredQuantities[k] ?? 0) > 0 || (me.powers?.[k] ?? 0) > 0
+  );
+
+  const getPowerAvailability = (k: PowerId): { available: boolean; reason: string } => {
+    const alreadyLocked = armedList.some((ap) => ap.powerId === k && ap.locked);
+    if (alreadyLocked) return { available: false, reason: 'LOCKED IN 🔒' };
+    const remaining = me.powers?.[k] ?? 0;
+    if (remaining <= 0) return { available: false, reason: '0 Left' };
+    if (snap.isFinalWager) return { available: false, reason: 'Final Wager' };
+    if (snap.isDailyDouble) return { available: false, reason: 'Daily Double' };
+    if (isPre) {
+      if (k === 'double' || k === 'freeze' || k === 'shield') {
+        return { available: true, reason: 'Tap to Arm' };
+      }
+      return { available: false, reason: 'Answering Only' };
+    }
+    if (isAnswering) {
+      if (k === 'copy' || k === 'swap' || k === 'shield') {
+        return { available: true, reason: 'Tap to Arm' };
+      }
+      return { available: false, reason: 'Pre-Answer Only' };
+    }
+    return { available: false, reason: 'Between Clues' };
+  };
   const maxFinalWager = me.score <= 0 ? snap.finalZeroCap || 1000 : me.score;
 
   const togglePhonePower = (powerId: PowerId) => {
@@ -274,32 +295,46 @@ export function PhoneControllerView({
           </div>
         )}
 
-        {allowedPowers.length > 0 && (
+        {visiblePowers.length > 0 && (
           <div className="pt-3 border-t border-slate-800 space-y-2.5">
-            <div className="text-xs font-bold text-amber-300">🕵️ Secretly Arm Powers (Stack multiple at once!):</div>
+            <div className="text-xs font-bold text-amber-300">
+              {isPre || isAnswering
+                ? '🕵️ Secretly Arm Powers (Stack multiple at once!):'
+                : '⚡ Your Power Inventory (Strategize Ahead):'}
+            </div>
             <div className="grid grid-cols-1 gap-2">
-              {allowedPowers.map((k) => {
+              {visiblePowers.map((k) => {
                 const def = POWER_DEFS[k];
                 const armedObj = armedList.find((ap) => ap.powerId === k);
                 const isArmed = !!armedObj;
                 const isLocked = !!armedObj?.locked;
+                const remaining = me.powers?.[k] ?? 0;
+                const { available, reason } = getPowerAvailability(k);
+                const isDisabled = !isLocked && !isArmed && !available;
                 return (
                   <button
                     key={k}
-                    onClick={() => togglePhonePower(k)}
+                    type="button"
+                    disabled={isDisabled || isLocked}
+                    onClick={() => {
+                      if (!available && !isArmed) return;
+                      togglePhonePower(k);
+                    }}
                     className={`p-3 rounded-xl border text-left flex items-center justify-between transition ${
                       isLocked
                         ? 'bg-amber-500/85 text-slate-950 border-amber-300 font-black opacity-90 cursor-not-allowed'
                         : isArmed
                         ? 'bg-amber-500 text-slate-950 border-amber-300 font-black'
-                        : 'bg-slate-950 border-slate-800 text-white'
+                        : isDisabled
+                        ? 'bg-slate-950/40 border-slate-800/60 text-slate-500 opacity-55 cursor-not-allowed'
+                        : 'bg-slate-950 hover:border-amber-500/60 border-slate-800 text-white'
                     }`}
                   >
                     <span>
-                      {def.icon} {def.name} ({me.powers[k]} left)
+                      {def.icon} {def.name} ({remaining} left)
                     </span>
-                    <span className="text-xs">
-                      {isLocked ? 'LOCKED IN 🔒' : isArmed ? 'ARMED ✓' : 'Tap to Arm'}
+                    <span className="text-xs font-semibold">
+                      {isLocked ? 'LOCKED IN 🔒' : isArmed ? 'ARMED ✓' : reason}
                     </span>
                   </button>
                 );

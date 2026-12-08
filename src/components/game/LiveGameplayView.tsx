@@ -142,6 +142,79 @@ export function LiveGameplayView({
     );
   };
 
+  const visibleConfiguredPowers: PowerId[] = POWER_KEYS.filter(
+    (k) => (game.config.powerQuantities?.[k] ?? 0) > 0
+  );
+
+  const renderLiveScoreboard = () => (
+    <div className="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3 mt-6">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          Live Scoreboard &amp; Visible Power Inventories
+        </span>
+        <span className="text-[11px] text-slate-500">Click ± on any player for manual point adjustments</span>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {game.players.map((p) => {
+          const isPicker = p.id === game.activePickerId;
+          return (
+            <div
+              key={p.id}
+              className={`bg-slate-950/90 border ${
+                isPicker ? 'border-emerald-500/60' : 'border-slate-800'
+              } rounded-2xl p-3.5 flex flex-col justify-between gap-2.5`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  {isPicker && <span className="text-xs">🎯</span>}
+                  <span className="font-extrabold text-sm text-white truncate">{p.name}</span>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className={`font-black text-base ${p.score < 0 ? 'text-rose-400' : 'text-amber-400'}`}>
+                    {p.score}
+                  </span>
+                  <button
+                    onClick={() => setManualScorePlayerId(p.id)}
+                    className="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold"
+                    title="Manual Score Override"
+                  >
+                    ±
+                  </button>
+                </div>
+              </div>
+              {visibleConfiguredPowers.length > 0 && (
+                <div className="flex flex-wrap gap-1">
+                  {visibleConfiguredPowers.map((k) => {
+                    const count = p.powers[k] || 0;
+                    const def = POWER_DEFS[k];
+                    if (count <= 0) {
+                      return (
+                        <span
+                          key={k}
+                          className="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800/80 text-slate-600 text-[11px] line-through"
+                        >
+                          {def.icon} 0
+                        </span>
+                      );
+                    }
+                    return (
+                      <span
+                        key={k}
+                        className={`px-2 py-0.5 rounded-md border ${def.badgeClass} text-[11px] font-bold`}
+                      >
+                        {def.icon} {count}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+
   if (game.phase === 'slideshow') {
     const stage = game.deck.stages[game.stageIdx];
     if (stage.type !== 'board') return null;
@@ -229,6 +302,7 @@ export function LiveGameplayView({
             </button>
           )}
         </div>
+        {renderLiveScoreboard()}
       </div>
     );
   }
@@ -237,7 +311,8 @@ export function LiveGameplayView({
     const q = game.activeClue;
     const zeroCap = game.config.finalZeroCap || 1000;
     return (
-      <div className="min-h-[70vh] flex items-center justify-center animate-pop">
+      <div className="space-y-6 animate-pop">
+      <div className="min-h-[60vh] flex items-center justify-center">
         <div className="w-full max-w-2xl bg-gradient-to-b from-purple-950/60 via-slate-900 to-slate-950 border-2 border-purple-400/70 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
           <div className="text-center space-y-2">
             <div className="inline-block px-4 py-1.5 rounded-full bg-purple-500/20 border border-purple-400/50 text-purple-200 font-black text-xs uppercase tracking-widest">
@@ -289,6 +364,8 @@ export function LiveGameplayView({
           </button>
         </div>
       </div>
+      {renderLiveScoreboard()}
+      </div>
     );
   }
 
@@ -298,7 +375,8 @@ export function LiveGameplayView({
 
     if (isEveryoneMode) {
       return (
-        <div className="min-h-[70vh] flex items-center justify-center animate-pop">
+        <div className="space-y-6 animate-pop">
+        <div className="min-h-[60vh] flex items-center justify-center">
           <div className="w-full max-w-2xl bg-gradient-to-b from-amber-950/60 via-slate-900 to-slate-950 border-2 border-amber-400 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
             <div className="text-center space-y-2">
               <div className="inline-block px-4 py-1.5 rounded-full bg-amber-500 text-slate-950 font-black text-xs uppercase tracking-widest">
@@ -346,6 +424,8 @@ export function LiveGameplayView({
             </button>
           </div>
         </div>
+        {renderLiveScoreboard()}
+        </div>
       );
     }
 
@@ -354,7 +434,8 @@ export function LiveGameplayView({
     const currentPickerWager = game.turnState.wagers[picker.id] ?? Math.min(q.points, maxWager);
 
     return (
-      <div className="min-h-[70vh] flex items-center justify-center animate-pop">
+      <div className="space-y-6 animate-pop">
+      <div className="min-h-[60vh] flex items-center justify-center">
         <div className="w-full max-w-xl bg-gradient-to-b from-amber-950/60 via-slate-900 to-slate-950 border-2 border-amber-400 rounded-3xl p-8 text-center space-y-6 shadow-2xl">
           <div className="inline-block px-4 py-1.5 rounded-full bg-amber-500 text-slate-950 font-black text-xs uppercase tracking-widest">
             🌟 DAILY DOUBLE! • POWERS DISABLED
@@ -385,6 +466,8 @@ export function LiveGameplayView({
             Lock Wager & Show Clue →
           </button>
         </div>
+      </div>
+      {renderLiveScoreboard()}
       </div>
     );
   }
@@ -435,6 +518,7 @@ export function LiveGameplayView({
             Continue to Question →
           </button>
         </div>
+        {renderLiveScoreboard()}
       </div>
     );
   }
@@ -492,6 +576,7 @@ export function LiveGameplayView({
             Lock & Reveal →
           </button>
         </div>
+        {renderLiveScoreboard()}
       </div>
     );
   }
@@ -566,6 +651,7 @@ export function LiveGameplayView({
               </button>
             )}
           </div>
+          {renderLiveScoreboard()}
         </div>
       );
     }
@@ -686,6 +772,7 @@ export function LiveGameplayView({
             ✓ Apply Scores & Continue →
           </button>
         </div>
+        {renderLiveScoreboard()}
       </div>
     );
   }
@@ -697,7 +784,8 @@ export function LiveGameplayView({
     const isLastStage = game.stageIdx >= game.deck.stages.length - 1;
 
     return (
-      <div className="min-h-[70vh] flex items-center justify-center animate-pop">
+      <div className="space-y-6 animate-pop">
+      <div className="min-h-[60vh] flex items-center justify-center">
         <div className="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center space-y-6 shadow-2xl">
           <div className="inline-block px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-black uppercase">✓ Board Complete</div>
           <h2 className="text-2xl sm:text-3xl font-black text-white">{boardName} Finished!</h2>
@@ -719,6 +807,8 @@ export function LiveGameplayView({
             {isLastStage ? '🏆 View Final Winner Podium →' : '▶ Proceed to Next Stage →'}
           </button>
         </div>
+      </div>
+      {renderLiveScoreboard()}
       </div>
     );
   }
@@ -922,41 +1012,7 @@ export function LiveGameplayView({
         </div>
       </div>
 
-      <div className="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Live Scoreboard &amp; Visible Power Inventories</span>
-          <span className="text-[11px] text-slate-500">Click ± on any player for manual point adjustments</span>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {game.players.map((p) => {
-            const isPicker = p.id === game.activePickerId;
-            return (
-              <div key={p.id} className={`bg-slate-950/90 border ${isPicker ? 'border-emerald-500/60' : 'border-slate-800'} rounded-2xl p-3.5 flex flex-col justify-between gap-2.5`}>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    {isPicker && <span className="text-xs">🎯</span>}
-                    <span className="font-extrabold text-sm text-white truncate">{p.name}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span className={`font-black text-base ${p.score < 0 ? 'text-rose-400' : 'text-amber-400'}`}>{p.score}</span>
-                    <button onClick={() => setManualScorePlayerId(p.id)} className="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold" title="Manual Score Override">±</button>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-1">
-                  {POWER_KEYS.map((k) => {
-                    const count = p.powers[k] || 0;
-                    const def = POWER_DEFS[k];
-                    if (count <= 0) {
-                      return <span key={k} className="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800/80 text-slate-600 text-[11px] line-through">{def.icon} 0</span>;
-                    }
-                    return <span key={k} className={`px-2 py-0.5 rounded-md border ${def.badgeClass} text-[11px] font-bold`}>{def.icon} {count}</span>;
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      {renderLiveScoreboard()}
     </div>
   );
 }
