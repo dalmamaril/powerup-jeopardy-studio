@@ -93,6 +93,7 @@ export interface PowerDefinition {
 export interface GameConfig {
   selectedDeckId: string;
   answeringMode: 'everyone' | 'classic';
+  answerInputMode: 'phone_text' | 'whiteboard';
   wrongPenalty: boolean;
   enableDailyDoubles: boolean;
   enableCategorySlideshow: boolean;
@@ -121,6 +122,7 @@ export interface ArmedPower {
   powerId: PowerId;
   targets: string[];
   timestamp: number;
+  locked?: boolean;
 }
 
 export interface ResolutionLogEntry {

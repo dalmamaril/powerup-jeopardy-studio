@@ -7,45 +7,90 @@
       "category": "Holiday Movies & Traditions",
       "clue": "In \"Home Alone\", where is the McCallister family flying when they accidentally leave Kevin behind?",
       "answer": "Paris, France",
-      "tags": ["movies", "christmas"],
-      "clueMedia": { "type": "none", "url": "" },
-      "answerMedia": { "type": "none", "url": "" }
+      "tags": [
+        "movies",
+        "christmas"
+      ],
+      "clueMedia": {
+        "type": "none",
+        "url": ""
+      },
+      "answerMedia": {
+        "type": "none",
+        "url": ""
+      }
     },
     {
       "id": "fq_hol_2",
       "category": "Holiday Movies & Traditions",
       "clue": "What is the name of the head elf played by Will Ferrell in the 2003 comedy \"Elf\"?",
       "answer": "Buddy Hobbs (Buddy the Elf)",
-      "tags": ["movies", "christmas"],
-      "clueMedia": { "type": "none", "url": "" },
-      "answerMedia": { "type": "none", "url": "" }
+      "tags": [
+        "movies",
+        "christmas"
+      ],
+      "clueMedia": {
+        "type": "none",
+        "url": ""
+      },
+      "answerMedia": {
+        "type": "none",
+        "url": ""
+      }
     },
     {
       "id": "fq_hol_3",
       "category": "Holiday Movies & Traditions",
       "clue": "In \"The Polar Express\", what is the first gift of Christmas chosen by the hero boy?",
       "answer": "A silver sleigh bell",
-      "tags": ["movies", "christmas"],
-      "clueMedia": { "type": "none", "url": "" },
-      "answerMedia": { "type": "none", "url": "" }
+      "tags": [
+        "movies",
+        "christmas"
+      ],
+      "clueMedia": {
+        "type": "none",
+        "url": ""
+      },
+      "answerMedia": {
+        "type": "none",
+        "url": ""
+      }
     },
     {
       "id": "fq_hol_4",
       "category": "Holiday Movies & Traditions",
       "clue": "In Japan, millions of families traditionally order dinner from which American fast-food chain on Christmas Eve?",
       "answer": "KFC (Kentucky Fried Chicken)",
-      "tags": ["traditions", "world"],
-      "clueMedia": { "type": "none", "url": "" },
-      "answerMedia": { "type": "none", "url": "" }
+      "tags": [
+        "traditions",
+        "world"
+      ],
+      "clueMedia": {
+        "type": "none",
+        "url": ""
+      },
+      "answerMedia": {
+        "type": "none",
+        "url": ""
+      }
     },
     {
       "id": "fq_hol_5",
       "category": "Holiday Movies & Traditions",
       "clue": "What retail department store created Rudolph the Red-Nosed Reindeer as a 1939 coloring book promotion?",
       "answer": "Montgomery Ward",
-      "tags": ["history", "christmas"],
-      "clueMedia": { "type": "none", "url": "" },
-      "answerMedia": { "type": "none", "url": "" }
+      "tags": [
+        "history",
+        "christmas"
+      ],
+      "clueMedia": {
+        "type": "none",
+        "url": ""
+      },
+      "answerMedia": {
+        "type": "none",
+        "url": ""
+      }
     }
   ]
 }

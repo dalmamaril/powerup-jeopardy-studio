@@ -1,5 +1,4 @@
 import React from 'react';
-import { SoundFX } from '../../engine/soundFX';
 import type { MediaType, ToastMessage } from '../../types/trivia';
 
 export function ToastList({ toasts }: { toasts: ToastMessage[] }) {
@@ -15,9 +14,7 @@ export function ToastList({ toasts }: { toasts: ToastMessage[] }) {
       {toasts.map((t) => (
         <div
           key={t.id}
-          className={`pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold animate-pop ${
-            colors[t.type] || colors.info
-          }`}
+          className={`pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold animate-pop ${colors[t.type] || colors.info}`}
         >
           {t.message}
         </div>
@@ -28,9 +25,7 @@ export function ToastList({ toasts }: { toasts: ToastMessage[] }) {
 
 function extractYouTubeId(url: string): string | null {
   if (!url) return null;
-  const match = url.match(
-    /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/
-  );
+  const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
   return match ? match[1] : null;
 }
 
@@ -70,11 +65,7 @@ export function MediaRenderer({ type, url }: { type: MediaType; url: string }) {
     }
     return (
       <div className="my-4 flex justify-center">
-        <video
-          src={url}
-          controls
-          className="max-h-72 w-full max-w-xl rounded-xl border border-slate-700 shadow-lg"
-        />
+        <video src={url} controls className="max-h-72 w-full max-w-xl rounded-xl border border-slate-700 shadow-lg" />
       </div>
     );
   }
@@ -112,25 +103,14 @@ export function ConfirmDeleteModal({
             <span className="text-rose-400">⚠️</span>
             <span>{title || 'Confirm Deletion'}</span>
           </h3>
-          <button onClick={onCancel} className="text-slate-400 hover:text-white font-bold">
-            ✕
-          </button>
+          <button onClick={onCancel} className="text-slate-400 hover:text-white font-bold">✕</button>
         </div>
         <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{message}</p>
         <div className="flex justify-end gap-2 pt-2">
-          <button
-            onClick={onCancel}
-            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition"
-          >
+          <button onClick={onCancel} className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
             Cancel
           </button>
-          <button
-            onClick={() => {
-              SoundFX.click();
-              onConfirm();
-            }}
-            className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shadow transition"
-          >
+          <button onClick={onConfirm} className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shadow transition">
             {confirmLabel}
           </button>
         </div>

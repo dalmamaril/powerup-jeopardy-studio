@@ -27,7 +27,11 @@ import {
   PowersUsedModal
 } from './components/game/LiveGameplayView';
 import { PlayLobbyView, SettingsView } from './components/lobby/LobbyAndSettings';
-import { PhoneControllerView, type PhoneState } from './components/phone/PhoneControllerView';
+import {
+  HostCompanionView,
+  PhoneControllerView,
+  type PhoneState
+} from './components/phone/PhoneControllerView';
 import { DeckStudioView, type LibraryModalTarget } from './components/studio/DeckStudioView';
 import { SingleEditorModal, TileEditorModal } from './components/studio/Editors';
 import { UnifiedLibraryModal } from './components/studio/UnifiedLibraryModal';
@@ -57,6 +61,7 @@ export default function App() {
   const [config, setConfig] = useState<GameConfig>({
     selectedDeckId: 'deck_christmas_starter',
     answeringMode: 'everyone',
+    answerInputMode: 'phone_text',
     wrongPenalty: false,
     enableDailyDoubles: true,
     enableCategorySlideshow: true,
@@ -75,7 +80,7 @@ export default function App() {
     { id: 'p_4', name: 'Player 4' }
   ]);
 
-  const [activeView, setActiveView] = useState<'play' | 'settings' | 'decks' | 'phone'>('play');
+  const [activeView, setActiveView] = useState<'play' | 'settings' | 'decks' | 'phone' | 'host'>('play');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [game, setGame] = useState<LiveGameState | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -109,9 +114,18 @@ export default function App() {
     onConfirm: () => void;
   } | null>(null);
 
+  // PeerJS Multi-Device Sync
   const [roomCode, setRoomCode] = useState('');
+  const [hostSecretPin, setHostSecretPin] = useState('');
+  const [showHostPin, setShowHostPin] = useState(false);
+  const [claimedSeats, setClaimedSeats] = useState<Record<string, string>>({}); // playerId -> conn.peer
   const peerRef = useRef<Peer | null>(null);
   const connectionsRef = useRef<DataConnection[]>([]);
+  const verifiedHostPeerIdsRef = useRef<Set<string>>(new Set());
+  const claimedSeatsRef = useRef(claimedSeats);
+  claimedSeatsRef.current = claimedSeats;
+  const hostPinRef = useRef(hostSecretPin);
+  hostPinRef.current = hostSecretPin;
   const [phoneState, setPhoneState] = useState<PhoneState>({
     roomCode: '',
     connected: false,
@@ -121,8 +135,27 @@ export default function App() {
     localSubmittedAnswer: '',
     localWager: 0
   });
+  const [hostState, setHostState] = useState<{
+    roomCode: string;
+    hostPin: string;
+    connected: boolean;
+    authenticated: boolean;
+    authError: string;
+    reconnecting: boolean;
+    snapshot: any;
+  }>({
+    roomCode: '',
+    hostPin: '',
+    connected: false,
+    authenticated: false,
+    authError: '',
+    reconnecting: false,
+    snapshot: null
+  });
   const phoneConnRef = useRef<DataConnection | null>(null);
+  const hostConnRef = useRef<DataConnection | null>(null);
   const phoneReconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hostReconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const gameRef = useRef(game);
   gameRef.current = game;
@@ -173,59 +206,101 @@ export default function App() {
     } catch {}
   }, [decks, questionFolders, savedRounds, config, lobbyPlayers]);
 
-  const buildSnapshot = useCallback(() => {
-    const g = gameRef.current;
-    const cfg = configRef.current;
-    const lp = lobbyPlayersRef.current;
-    if (!g) {
-      return {
-        phase: 'lobby',
-        players: lp.map((p) => ({
-          id: p.id,
-          name: p.name,
-          score: 0,
-          powers: buildStartingPowers(cfg),
-          hasAnswered: false,
-          hasArmedPower: false,
-          armedPowersList: []
-        }))
-      };
-    }
-    const ts = g.turnState;
-    return {
-      phase: g.phase,
-      clueText: g.activeClue ? g.activeClue.clue : '',
-      isFinalWager: g.activeClue ? !!g.activeClue.isFinalWager : false,
-      isDailyDouble: g.activeClue ? !!g.activeClue.isDailyDoubleActive : false,
-      finalZeroCap: g.config.finalZeroCap || 1000,
-      players: g.players.map((p) => {
-        const armedList = (ts?.armedPowers || []).filter((ap) => ap.casterId === p.id);
+  const buildSnapshot = useCallback(
+    (includeHostSecrets = false) => {
+      const g = gameRef.current;
+      const cfg = configRef.current;
+      const lp = lobbyPlayersRef.current;
+      if (!g) {
         return {
-          id: p.id,
-          name: p.name,
-          score: p.score,
-          powers: p.powers,
-          hasAnswered: !!(ts?.submissions?.[p.id] && ts.submissions[p.id].trim() !== ''),
-          hasArmedPower: armedList.length > 0,
-          armedPowersList: armedList.map((ap) => ({ powerId: ap.powerId, targets: ap.targets || [] }))
+          phase: 'lobby',
+          answerInputMode: cfg.answerInputMode || 'phone_text',
+          players: lp.map((p) => ({
+            id: p.id,
+            name: p.name,
+            score: 0,
+            claimed: !!claimedSeatsRef.current[p.id],
+            powers: buildStartingPowers(cfg),
+            hasAnswered: false,
+            hasArmedPower: false,
+            armedPowersList: []
+          }))
         };
-      })
-    };
-  }, []);
+      }
+      const ts = g.turnState;
+      const hostSecrets =
+        includeHostSecrets && g.activeClue && ts
+          ? {
+              officialAnswer: g.activeClue.answer,
+              players: Object.fromEntries(
+                g.players.map((p) => {
+                  const pArmed = ts.armedPowers.filter((ap) => ap.casterId === p.id);
+                  return [
+                    p.id,
+                    {
+                      submission: ts.submissions[p.id] || '',
+                      wager: ts.wagers[p.id] ?? 0,
+                      armedPowers: pArmed.map((ap) => {
+                        const targetNames = (ap.targets || [])
+                          .map((tid) => g.players.find((x) => x.id === tid)?.name)
+                          .filter(Boolean);
+                        const targetSummary =
+                          targetNames.length > 0
+                            ? ap.powerId === 'swap'
+                              ? targetNames.join(' ↔ ')
+                              : targetNames.join(', ')
+                            : '';
+                        return { powerId: ap.powerId, targetSummary, locked: !!ap.locked };
+                      })
+                    }
+                  ];
+                })
+              )
+            }
+          : undefined;
+
+      return {
+        phase: g.phase,
+        clueText: g.activeClue ? g.activeClue.clue : '',
+        isFinalWager: g.activeClue ? !!g.activeClue.isFinalWager : false,
+        isDailyDouble: g.activeClue ? !!g.activeClue.isDailyDoubleActive : false,
+        finalZeroCap: g.config.finalZeroCap || 1000,
+        answerInputMode: g.config.answerInputMode || 'phone_text',
+        hostSecrets,
+        players: g.players.map((p) => {
+          const armedList = (ts?.armedPowers || []).filter((ap) => ap.casterId === p.id);
+          return {
+            id: p.id,
+            name: p.name,
+            score: p.score,
+            claimed: !!claimedSeatsRef.current[p.id],
+            powers: p.powers,
+            hasAnswered: !!(ts?.submissions?.[p.id] && ts.submissions[p.id].trim() !== ''),
+            hasArmedPower: armedList.length > 0,
+            armedPowersList: armedList.map((ap) => ({
+              powerId: ap.powerId,
+              targets: ap.targets || [],
+              locked: !!ap.locked
+            }))
+          };
+        })
+      };
+    },
+    []
+  );
 
   const broadcastSnapshot = useCallback(() => {
-    const snap = buildSnapshot();
     connectionsRef.current.forEach((conn) => {
       if (conn && conn.open) {
-        conn.send({ type: 'STATE_SYNC', snapshot: snap });
+        const isVerifiedHost = verifiedHostPeerIdsRef.current.has(conn.peer);
+        conn.send({ type: 'STATE_SYNC', snapshot: buildSnapshot(isVerifiedHost) });
       }
     });
   }, [buildSnapshot]);
 
   useEffect(() => {
     broadcastSnapshot();
-  }, [game, lobbyPlayers, config, broadcastSnapshot]);
-
+  }, [game, lobbyPlayers, config, claimedSeats, broadcastSnapshot]);
   const armPlayerPower = useCallback(
     (casterId: string, powerId: PowerId, targets: string[] = []) => {
       setGame((prev) => {
@@ -235,6 +310,11 @@ export default function App() {
         if (!player || !def || (player.powers[powerId] || 0) <= 0) return prev;
         if (prev.activeClue?.isDailyDoubleActive || prev.activeClue?.isFinalWager) return prev;
 
+        const existingLocked = prev.turnState.armedPowers.find(
+          (ap) => ap.casterId === casterId && ap.powerId === powerId && ap.locked
+        );
+        if (existingLocked) return prev;
+
         const filtered = prev.turnState.armedPowers.filter(
           (ap) => !(ap.casterId === casterId && ap.powerId === powerId)
         );
@@ -242,7 +322,10 @@ export default function App() {
           ...prev,
           turnState: {
             ...prev.turnState,
-            armedPowers: [...filtered, { casterId, powerId, targets, timestamp: Date.now() }]
+            armedPowers: [
+              ...filtered,
+              { casterId, powerId, targets, timestamp: Date.now(), locked: false }
+            ]
           }
         };
       });
@@ -257,9 +340,12 @@ export default function App() {
         ...prev,
         turnState: {
           ...prev.turnState,
-          armedPowers: prev.turnState.armedPowers.filter(
-            (ap) => !(ap.casterId === casterId && (!powerId || ap.powerId === powerId))
-          )
+          armedPowers: prev.turnState.armedPowers.filter((ap) => {
+            if (ap.casterId !== casterId) return true;
+            if (ap.locked) return true;
+            if (powerId && ap.powerId !== powerId) return true;
+            return false;
+          })
         }
       };
     });
@@ -267,9 +353,7 @@ export default function App() {
 
   const connectPhoneToRoom = useCallback(
     (rawCode: string, preservedPlayerId: string | null = null) => {
-      const clean = String(rawCode || '')
-        .trim()
-        .toUpperCase();
+      const clean = String(rawCode || '').trim().toUpperCase();
       if (clean.length < 4) {
         addToast('Enter a valid 4-letter Room Code', 'error');
         return;
@@ -292,10 +376,7 @@ export default function App() {
       try {
         sessionStorage.setItem(
           PHONE_SESSION_KEY,
-          JSON.stringify({
-            roomCode: clean,
-            selectedPlayerId: resolvedPlayerId
-          })
+          JSON.stringify({ roomCode: clean, selectedPlayerId: resolvedPlayerId })
         );
       } catch {}
 
@@ -317,16 +398,31 @@ export default function App() {
         peerRef.current = peer;
 
         peer.on('open', () => {
-          const conn = peer.connect(`puj-${clean}`, { reliable: true });
+          const conn = peer.connect(`puj-${clean}`, { reliable: true, metadata: { role: 'player' } });
           phoneConnRef.current = conn;
 
           conn.on('open', () => {
             setPhoneState((prev) => ({ ...prev, connected: true, reconnecting: false }));
+            if (resolvedPlayerId) {
+              conn.send({ type: 'CLAIM_PLAYER', playerId: resolvedPlayerId });
+            }
             addToast(`Connected to Room ${clean}!`, 'success');
           });
 
           conn.on('data', (msg: any) => {
-            if (msg && msg.type === 'STATE_SYNC') {
+            if (!msg) return;
+            if (msg.type === 'CLAIM_REJECTED') {
+              try {
+                sessionStorage.setItem(
+                  PHONE_SESSION_KEY,
+                  JSON.stringify({ roomCode: clean, selectedPlayerId: null })
+                );
+              } catch {}
+              setPhoneState((prev) => ({ ...prev, selectedPlayerId: null }));
+              addToast('⚠️ That player name is already taken by another device!', 'error');
+              return;
+            }
+            if (msg.type === 'STATE_SYNC') {
               setPhoneState((prev) => {
                 const phaseChanged = prev.snapshot?.phase !== msg.snapshot.phase;
                 return {
@@ -356,15 +452,6 @@ export default function App() {
           });
         });
 
-        peer.on('disconnected', () => {
-          setPhoneState((prev) => ({ ...prev, connected: false, reconnecting: true }));
-          try {
-            peer.reconnect();
-          } catch {
-            scheduleAutoRetry();
-          }
-        });
-
         peer.on('error', () => {
           setPhoneState((prev) => ({ ...prev, connected: false, reconnecting: true }));
           scheduleAutoRetry();
@@ -377,28 +464,134 @@ export default function App() {
     [addToast]
   );
 
-  useEffect(() => {
-    if (activeView !== 'phone') return;
-    const handleWakeOrOnline = () => {
-      const ps = phoneStateRef.current;
-      if (document.visibilityState === 'visible' && ps.roomCode && !ps.connected) {
-        connectPhoneToRoom(ps.roomCode, ps.selectedPlayerId);
+  const connectHostToRoom = useCallback(
+    (rawCode: string, rawPin: string) => {
+      const cleanCode = String(rawCode || '').trim().toUpperCase();
+      const cleanPin = String(rawPin || '').trim();
+      if (cleanCode.length < 4) {
+        setHostState((prev) => ({ ...prev, authError: 'Enter a valid 4-letter Room Code.' }));
+        return;
       }
-    };
-    window.addEventListener('online', handleWakeOrOnline);
-    document.addEventListener('visibilitychange', handleWakeOrOnline);
-    return () => {
-      window.removeEventListener('online', handleWakeOrOnline);
-      document.removeEventListener('visibilitychange', handleWakeOrOnline);
-    };
-  }, [activeView, connectPhoneToRoom]);
+      if (cleanPin.length < 4) {
+        setHostState((prev) => ({ ...prev, authError: 'Enter the 4-digit Host PIN.' }));
+        return;
+      }
+
+      if (hostReconnectTimerRef.current) {
+        clearTimeout(hostReconnectTimerRef.current);
+        hostReconnectTimerRef.current = null;
+      }
+
+      setHostState((prev) => ({
+        ...prev,
+        roomCode: cleanCode,
+        hostPin: cleanPin,
+        reconnecting: true,
+        authError: ''
+      }));
+
+      const scheduleHostRetry = () => {
+        if (hostReconnectTimerRef.current) clearTimeout(hostReconnectTimerRef.current);
+        hostReconnectTimerRef.current = setTimeout(() => {
+          connectHostToRoom(cleanCode, cleanPin);
+        }, 2500);
+      };
+
+      try {
+        if (peerRef.current) peerRef.current.destroy();
+        const peer = new Peer();
+        peerRef.current = peer;
+
+        peer.on('open', () => {
+          const conn = peer.connect(`puj-${cleanCode}`, { reliable: true, metadata: { role: 'host' } });
+          hostConnRef.current = conn;
+
+          conn.on('open', () => {
+            setHostState((prev) => ({ ...prev, connected: true, reconnecting: false }));
+            conn.send({ type: 'HOST_AUTH', pin: cleanPin });
+          });
+
+          conn.on('data', (msg: any) => {
+            if (!msg) return;
+            if (msg.type === 'HOST_AUTH_RESULT') {
+              if (msg.ok) {
+                setHostState((prev) => ({
+                  ...prev,
+                  authenticated: true,
+                  authError: '',
+                  snapshot: msg.snapshot || prev.snapshot
+                }));
+              } else {
+                setHostState((prev) => ({
+                  ...prev,
+                  authenticated: false,
+                  authError: 'Incorrect 4-digit Host PIN.'
+                }));
+              }
+              return;
+            }
+            if (msg.type === 'STATE_SYNC' && msg.snapshot?.hostSecrets) {
+              setHostState((prev) => ({
+                ...prev,
+                connected: true,
+                authenticated: true,
+                reconnecting: false,
+                snapshot: msg.snapshot
+              }));
+            }
+          });
+
+          conn.on('close', () => {
+            setHostState((prev) => ({ ...prev, connected: false, reconnecting: true }));
+            scheduleHostRetry();
+          });
+
+          conn.on('error', () => {
+            setHostState((prev) => ({ ...prev, connected: false, reconnecting: true }));
+            scheduleHostRetry();
+          });
+        });
+
+        peer.on('error', () => {
+          setHostState((prev) => ({ ...prev, connected: false, reconnecting: true }));
+          scheduleHostRetry();
+        });
+      } catch {
+        setHostState((prev) => ({ ...prev, connected: false, reconnecting: true }));
+        scheduleHostRetry();
+      }
+    },
+    []
+  );
+
+  const sendHostAction = (payload: Record<string, any>) => {
+    if (hostConnRef.current && hostConnRef.current.open && hostState.authenticated) {
+      hostConnRef.current.send({ ...payload, pin: hostState.hostPin });
+    }
+  };
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const isPhone = params.get('mode') === 'phone';
+    const modeParam = params.get('mode');
     const roomParam = params.get('room');
+    const pinParam = params.get('pin');
 
-    if (isPhone) {
+    if (modeParam === 'host') {
+      setActiveView('host');
+      if (roomParam) {
+        setHostState((prev) => ({
+          ...prev,
+          roomCode: roomParam.toUpperCase(),
+          hostPin: pinParam || ''
+        }));
+        if (pinParam && pinParam.length === 4) {
+          connectHostToRoom(roomParam, pinParam);
+        }
+      }
+      return;
+    }
+
+    if (modeParam === 'phone') {
       setActiveView('phone');
       let savedSession: any = null;
       try {
@@ -425,7 +618,9 @@ export default function App() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let code = '';
     for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    const generatedPin = String(Math.floor(1000 + Math.random() * 9000));
     setRoomCode(code);
+    setHostSecretPin(generatedPin);
 
     try {
       const peer = new Peer(`puj-${code}`);
@@ -433,10 +628,54 @@ export default function App() {
       peer.on('connection', (conn) => {
         connectionsRef.current.push(conn);
         conn.on('open', () => {
-          conn.send({ type: 'STATE_SYNC', snapshot: buildSnapshot() });
+          // Never send hostSecrets until this peer explicitly verifies the 4-digit Host PIN
+          conn.send({ type: 'STATE_SYNC', snapshot: buildSnapshot(false) });
         });
         conn.on('data', (msg: any) => {
-          if (!msg || !gameRef.current) return;
+          if (!msg) return;
+          if (msg.type === 'CLAIM_PLAYER') {
+            const pid = String(msg.playerId || '');
+            if (!pid) return;
+            const currentOwner = claimedSeatsRef.current[pid];
+            if (currentOwner && currentOwner !== conn.peer) {
+              conn.send({ type: 'CLAIM_REJECTED', playerId: pid });
+              return;
+            }
+            setClaimedSeats((prev) => {
+              const next: Record<string, string> = {};
+              Object.entries(prev).forEach(([k, owner]) => {
+                if (owner !== conn.peer) next[k] = owner;
+              });
+              next[pid] = conn.peer;
+              return next;
+            });
+            return;
+          }
+          if (msg.type === 'RELEASE_PLAYER') {
+            const pid = String(msg.playerId || '');
+            setClaimedSeats((prev) => {
+              const next = { ...prev };
+              if (!pid || next[pid] === conn.peer) {
+                Object.entries(next).forEach(([k, owner]) => {
+                  if (owner === conn.peer) delete next[k];
+                });
+              }
+              return next;
+            });
+            return;
+          }
+          if (msg.type === 'HOST_AUTH') {
+            const ok = String(msg.pin || '') === hostPinRef.current;
+            if (ok) {
+              verifiedHostPeerIdsRef.current.add(conn.peer);
+              conn.send({ type: 'HOST_AUTH_RESULT', ok: true, snapshot: buildSnapshot(true) });
+            } else {
+              verifiedHostPeerIdsRef.current.delete(conn.peer);
+              conn.send({ type: 'HOST_AUTH_RESULT', ok: false });
+            }
+            return;
+          }
+          if (!gameRef.current) return;
           if (msg.type === 'SUBMIT_ANSWER') {
             setGame((prev) =>
               prev && prev.turnState
@@ -470,9 +709,68 @@ export default function App() {
             armPlayerPower(msg.playerId, msg.powerId, msg.targets || []);
           } else if (msg.type === 'DISARM_POWER') {
             disarmPlayerPower(msg.playerId, msg.powerId || null);
+          } else if (msg.type === 'HOST_ADVANCE_TO_ANSWERING') {
+            if (!verifiedHostPeerIdsRef.current.has(conn.peer) && String(msg.pin || '') !== hostPinRef.current) return;
+            SoundFX.reveal();
+            setGame((prev) => {
+              if (!prev || !prev.turnState || prev.phase !== 'pre_answer') return prev;
+              const lockedArmed = prev.turnState.armedPowers.map((ap) =>
+                ap.powerId === 'double' || ap.powerId === 'freeze' ? { ...ap, locked: true } : ap
+              );
+              return {
+                ...prev,
+                phase: 'answering',
+                timerRemaining: prev.config.answeringTimerSec,
+                timerExpired: false,
+                turnState: { ...prev.turnState, armedPowers: lockedArmed }
+              };
+            });
+          } else if (msg.type === 'HOST_LOCK_AND_REVEAL') {
+            if (!verifiedHostPeerIdsRef.current.has(conn.peer) && String(msg.pin || '') !== hostPinRef.current) return;
+            SoundFX.powerClash();
+            setGame((prev) => {
+              if (!prev || !prev.turnState || prev.phase !== 'answering') return prev;
+              const cleaned = {
+                ...prev,
+                turnState: {
+                  ...prev.turnState,
+                  armedPowers: prev.turnState.armedPowers.filter(
+                    (ap) => ap.powerId !== 'swap' || (Array.isArray(ap.targets) && ap.targets.length === 2)
+                  )
+                }
+              };
+              const resolved = resolveAllPowerClashes(cleaned);
+              const totalLogs = resolved.resolutionLog.length;
+              return {
+                ...cleaned,
+                phase: 'reveal',
+                players: resolved.updatedPlayers,
+                turnState: {
+                  ...cleaned.turnState,
+                  resolutionLog: resolved.resolutionLog,
+                  doubledIds: resolved.doubledIds,
+                  shieldedIds: resolved.shieldedIds,
+                  pendingFreezes: resolved.pendingFreezes,
+                  copyDependencies: resolved.copyDependencies,
+                  failedCopyIds: resolved.failedCopyIds,
+                  finalAnswers: resolved.finalAnswers,
+                  judgments: resolved.judgments,
+                  powerRevealCount: totalLogs > 0 ? 1 : 0,
+                  revealBeat: totalLogs > 0 ? 'powers' : 'scoring'
+                }
+              };
+            });
           }
         });
         conn.on('close', () => {
+          verifiedHostPeerIdsRef.current.delete(conn.peer);
+          setClaimedSeats((prev) => {
+            const next = { ...prev };
+            Object.entries(next).forEach(([k, owner]) => {
+              if (owner === conn.peer) delete next[k];
+            });
+            return next;
+          });
           connectionsRef.current = connectionsRef.current.filter((c) => c !== conn);
         });
       });
@@ -484,7 +782,7 @@ export default function App() {
     return () => {
       if (peerRef.current) peerRef.current.destroy();
     };
-  }, [buildSnapshot, armPlayerPower, disarmPlayerPower, connectPhoneToRoom]);
+  }, [buildSnapshot, armPlayerPower, disarmPlayerPower, connectPhoneToRoom, connectHostToRoom]);
 
   useEffect(() => {
     if (!game || (game.phase !== 'pre_answer' && game.phase !== 'answering')) return;
@@ -516,9 +814,23 @@ export default function App() {
 
   const openPhoneCompanionTab = () => {
     const url = new URL(window.location.href);
+    url.searchParams.delete('mode');
     url.searchParams.set('mode', 'phone');
     if (roomCode && roomCode !== 'OFFLINE') {
       url.searchParams.set('room', roomCode);
+    }
+    window.open(url.toString(), '_blank');
+  };
+
+  const openHostCompanionTab = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('mode');
+    url.searchParams.set('mode', 'host');
+    if (roomCode && roomCode !== 'OFFLINE') {
+      url.searchParams.set('room', roomCode);
+    }
+    if (hostSecretPin) {
+      url.searchParams.set('pin', hostSecretPin);
     }
     window.open(url.toString(), '_blank');
   };
@@ -564,12 +876,7 @@ export default function App() {
 
     if (clueObj.isFinalWager) {
       SoundFX.reveal();
-      return {
-        ...baseGame,
-        activeClue,
-        turnState,
-        phase: 'final_wager_setup'
-      };
+      return { ...baseGame, activeClue, turnState, phase: 'final_wager_setup' };
     }
 
     const anyPrePower = baseGame.players.some(
@@ -726,14 +1033,23 @@ export default function App() {
     SoundFX.powerClash();
     setGame((prev) => {
       if (!prev || !prev.turnState) return prev;
-      const resolved = resolveAllPowerClashes(prev);
+      const cleaned = {
+        ...prev,
+        turnState: {
+          ...prev.turnState,
+          armedPowers: prev.turnState.armedPowers.filter(
+            (ap) => ap.powerId !== 'swap' || (Array.isArray(ap.targets) && ap.targets.length === 2)
+          )
+        }
+      };
+      const resolved = resolveAllPowerClashes(cleaned);
       const totalLogs = resolved.resolutionLog.length;
       return {
-        ...prev,
+        ...cleaned,
         phase: 'reveal',
         players: resolved.updatedPlayers,
         turnState: {
-          ...prev.turnState,
+          ...cleaned.turnState,
           resolutionLog: resolved.resolutionLog,
           doubledIds: resolved.doubledIds,
           shieldedIds: resolved.shieldedIds,
@@ -758,9 +1074,7 @@ export default function App() {
 
       const activeFrozenIds = new Set<string>();
       (ts.pendingFreezes || []).forEach((pf) => {
-        if (syncedJudgments[pf.casterId]) {
-          activeFrozenIds.add(pf.targetId);
-        }
+        if (syncedJudgments[pf.casterId]) activeFrozenIds.add(pf.targetId);
       });
 
       const winners: string[] = [];
@@ -793,10 +1107,7 @@ export default function App() {
         } else if (winners.length === 0) {
           addToast('Everyone missed! Picker stays the same—or use Random Player/Tile.', 'info');
         } else {
-          addToast(
-            `🎲 ${winners.length} players tied! Use the Tie-Break Randomizer on the board.`,
-            'info'
-          );
+          addToast(`🎲 ${winners.length} players tied! Use the Tie-Break Randomizer on the board.`, 'info');
         }
 
         return {
@@ -841,8 +1152,7 @@ export default function App() {
           ? {
               ...prev,
               currentLabel: current.name,
-              statusText:
-                ticks >= totalTicks ? `🎉 ${winner.name} picks the next tile!` : subtitle
+              statusText: ticks >= totalTicks ? `🎉 ${winner.name} picks the next tile!` : subtitle
             }
           : null
       );
@@ -892,15 +1202,13 @@ export default function App() {
     const timer = setInterval(() => {
       SoundFX.spin();
       ticks++;
-      const current =
-        ticks >= totalTicks ? chosen : unplayed[Math.floor(Math.random() * unplayed.length)];
+      const current = ticks >= totalTicks ? chosen : unplayed[Math.floor(Math.random() * unplayed.length)];
       setSlotMachineModal((prev) =>
         prev
           ? {
               ...prev,
               currentLabel: current.label,
-              statusText:
-                ticks >= totalTicks ? '★ Highlighted on the board!' : 'Spinning remaining clues...'
+              statusText: ticks >= totalTicks ? '★ Highlighted on the board!' : 'Spinning remaining clues...'
             }
           : null
       );
@@ -913,6 +1221,18 @@ export default function App() {
       }
     }, 80);
   };
+
+  if (activeView === 'host') {
+    return (
+      <HostCompanionView
+        hostState={hostState}
+        setHostState={setHostState}
+        connectHostToRoom={connectHostToRoom}
+        sendHostAction={sendHostAction}
+        toasts={toasts}
+      />
+    );
+  }
 
   if (activeView === 'phone') {
     return (
@@ -935,37 +1255,15 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-[#090d16] text-slate-100 selection:bg-amber-500/30 selection:text-amber-200">
       <style>{`
-        @keyframes popIn {
-          0% { opacity: 0; transform: scale(0.92) translateY(10px); }
-          100% { opacity: 1; transform: scale(1) translateY(0); }
-        }
-        @keyframes pulseGlow {
-          0%, 100% { box-shadow: 0 0 18px rgba(245, 158, 11, 0.35); }
-          50% { box-shadow: 0 0 32px rgba(245, 158, 11, 0.7); }
-        }
-        @keyframes shieldDeflect {
-          0% { transform: scale(0.85); opacity: 0; }
-          50% { transform: scale(1.06); opacity: 1; }
-          100% { transform: scale(1); opacity: 1; }
-        }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.92) translateY(10px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+        @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 18px rgba(245, 158, 11, 0.35); } 50% { box-shadow: 0 0 32px rgba(245, 158, 11, 0.7); } }
+        @keyframes shieldDeflect { 0% { transform: scale(0.85); opacity: 0; } 50% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
         .animate-pop { animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         .animate-glow { animation: pulseGlow 2s infinite; }
         .animate-shield { animation: shieldDeflect 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
-        .tile-card {
-          background: linear-gradient(145deg, #132240 0%, #0d172a 100%);
-          border: 1px solid rgba(59, 130, 246, 0.25);
-          transition: all 0.18s ease;
-        }
-        .tile-card:hover:not(.tile-played) {
-          transform: translateY(-2px);
-          border-color: #fbbf24;
-          box-shadow: 0 8px 20px -4px rgba(251, 191, 36, 0.22);
-        }
-        .tile-highlighted {
-          border: 2px solid #fbbf24 !important;
-          box-shadow: 0 0 28px rgba(251, 191, 36, 0.55) !important;
-          transform: scale(1.03);
-        }
+        .tile-card { background: linear-gradient(145deg, #132240 0%, #0d172a 100%); border: 1px solid rgba(59, 130, 246, 0.25); transition: all 0.18s ease; }
+        .tile-card:hover:not(.tile-played) { transform: translateY(-2px); border-color: #fbbf24; box-shadow: 0 8px 20px -4px rgba(251, 191, 36, 0.22); }
+        .tile-highlighted { border: 2px solid #fbbf24 !important; box-shadow: 0 0 28px rgba(251, 191, 36, 0.55) !important; transform: scale(1.03); }
       `}</style>
 
       <ToastList toasts={toasts} />
@@ -973,14 +1271,10 @@ export default function App() {
       <header className="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/70 px-4 sm:px-6 py-3.5">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shadow-amber-500/20">
-              ⚡
-            </div>
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg shadow-amber-500/20">⚡</div>
             <div>
-              <h1 className="font-extrabold text-base sm:text-lg tracking-tight text-white leading-none">
-                Power-Up Jeopardy
-              </h1>
-              <p className="text-[11px] text-slate-400 mt-0.5 hidden sm:block">Party Trivia Studio</p>
+              <h1 className="font-extrabold text-base sm:text-lg tracking-tight text-white leading-none">Power-Up Jeopardy</h1>
+              <p className="text-[11px] text-slate-400 mt-0.5 hidden sm:block">Shared Stage Display</p>
             </div>
           </div>
 
@@ -997,24 +1291,39 @@ export default function App() {
                   setActiveView(tab.id);
                   setBoardMenuOpen(false);
                 }}
-                className={`px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
-                  activeView === tab.id
-                    ? 'bg-amber-500 text-slate-950 font-bold shadow'
-                    : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
-                }`}
+                className={`px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${activeView === tab.id ? 'bg-amber-500 text-slate-950 font-bold shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800/70'}`}
               >
                 {tab.label}
               </button>
             ))}
           </nav>
 
-          <button
-            onClick={openPhoneCompanionTab}
-            className="px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-xs font-semibold transition flex items-center gap-1.5"
-            title="Open Player Phone Controller"
-          >
-            📱 <span className="hidden sm:inline">Phone View</span>
-          </button>
+          <div className="flex items-center gap-2">
+            {hostSecretPin && (
+              <button
+                onClick={() => setShowHostPin((prev) => !prev)}
+                className="px-2.5 py-1 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/30 text-[11px] font-mono text-amber-300 transition flex items-center gap-1.5"
+                title="Click to reveal or hide the 4-digit Host PIN"
+              >
+                <span>🔐 PIN: <strong>{showHostPin ? hostSecretPin : '••••'}</strong></span>
+                <span className="text-[10px] opacity-75">{showHostPin ? '🙈' : '👁️'}</span>
+              </button>
+            )}
+            <button
+              onClick={openHostCompanionTab}
+              className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold transition flex items-center gap-1.5"
+              title="Open Private Host Companion Window"
+            >
+              🕵️ <span className="hidden md:inline">Host View</span>
+            </button>
+            <button
+              onClick={openPhoneCompanionTab}
+              className="px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-xs font-semibold transition flex items-center gap-1.5"
+              title="Open Player Phone Controller"
+            >
+              📱 <span className="hidden sm:inline">Phone View</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -1037,6 +1346,7 @@ export default function App() {
           <LiveGameplayView
             game={game}
             setGame={setGame}
+            hostControlMode={false}
             boardMenuOpen={boardMenuOpen}
             setBoardMenuOpen={setBoardMenuOpen}
             selectBoardTile={selectBoardTile}
@@ -1057,7 +1367,7 @@ export default function App() {
             config={config}
             setConfig={setConfig}
             soundEnabled={soundEnabled}
-            setSoundEnabled={(val) => {
+            setSoundEnabled={(val: boolean) => {
               SoundFX.enabled = val;
               setSoundEnabled(val);
               addToast(val ? 'Sound effects enabled' : 'Sound effects muted', 'info');
@@ -1129,18 +1439,9 @@ export default function App() {
       {manualScorePlayerId && game && (
         <ManualScoreModal
           player={game.players.find((p) => p.id === manualScorePlayerId)}
-          onUpdateScore={(pid, newScore) => {
+          onUpdateScore={(pid: string, newScore: number) => {
             SoundFX.click();
-            setGame((prev) =>
-              prev
-                ? {
-                    ...prev,
-                    players: prev.players.map((p) =>
-                      p.id === pid ? { ...p, score: newScore } : p
-                    )
-                  }
-                : prev
-            );
+            setGame((prev) => prev ? { ...prev, players: prev.players.map((p) => (p.id === pid ? { ...p, score: newScore } : p)) } : prev);
             setManualScorePlayerId(null);
           }}
           onClose={() => setManualScorePlayerId(null)}
@@ -1159,10 +1460,7 @@ export default function App() {
       )}
 
       {powersUsedModalOpen && game && game.turnState && (
-        <PowersUsedModal
-          logs={game.turnState.resolutionLog || []}
-          onClose={() => setPowersUsedModalOpen(false)}
-        />
+        <PowersUsedModal logs={game.turnState.resolutionLog || []} onClose={() => setPowersUsedModalOpen(false)} />
       )}
 
       {confirmDialog && (
@@ -1181,30 +1479,14 @@ export default function App() {
       {slotMachineModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
           <div className="bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl w-full max-w-md p-6 text-center space-y-5 animate-pop">
-            <div
-              className={`inline-block px-3.5 py-1 rounded-full border text-xs font-black uppercase tracking-widest ${
-                slotMachineModal.accent === 'indigo'
-                  ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-300'
-                  : 'bg-amber-500/20 border-amber-500/40 text-amber-300'
-              }`}
-            >
+            <div className={`inline-block px-3.5 py-1 rounded-full border text-xs font-black uppercase tracking-widest ${slotMachineModal.accent === 'indigo' ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-300' : 'bg-amber-500/20 border-amber-500/40 text-amber-300'}`}>
               {slotMachineModal.badge}
             </div>
             <h3 className="text-xl font-black text-white">{slotMachineModal.title}</h3>
-            <div
-              className={`bg-slate-950 border-2 rounded-2xl p-6 shadow-inner ${
-                slotMachineModal.accent === 'indigo'
-                  ? 'border-indigo-500/70'
-                  : 'border-amber-500/70'
-              }`}
-            >
-              <div className="text-2xl sm:text-3xl font-black text-amber-400 tracking-tight">
-                {slotMachineModal.currentLabel}
-              </div>
+            <div className={`bg-slate-950 border-2 rounded-2xl p-6 shadow-inner ${slotMachineModal.accent === 'indigo' ? 'border-indigo-500/70' : 'border-amber-500/70'}`}>
+              <div className="text-2xl sm:text-3xl font-black text-amber-400 tracking-tight">{slotMachineModal.currentLabel}</div>
             </div>
-            <div className="text-xs text-slate-300 font-semibold">
-              {slotMachineModal.statusText}
-            </div>
+            <div className="text-xs text-slate-300 font-semibold">{slotMachineModal.statusText}</div>
           </div>
         </div>
       )}

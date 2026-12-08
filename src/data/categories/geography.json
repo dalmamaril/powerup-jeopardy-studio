@@ -7,45 +7,90 @@
       "category": "World Flags & Capitals",
       "clue": "Which country's national flag is the only non-rectangular national flag in the world, consisting of two stacked triangles?",
       "answer": "Nepal",
-      "tags": ["flags", "asia"],
-      "clueMedia": { "type": "none", "url": "" },
-      "answerMedia": { "type": "none", "url": "" }
+      "tags": [
+        "flags",
+        "asia"
+      ],
+      "clueMedia": {
+        "type": "none",
+        "url": ""
+      },
+      "answerMedia": {
+        "type": "none",
+        "url": ""
+      }
     },
     {
       "id": "fq_geo_2",
       "category": "World Flags & Capitals",
       "clue": "What is the actual capital city of Australia?",
       "answer": "Canberra",
-      "tags": ["capitals", "oceania"],
-      "clueMedia": { "type": "none", "url": "" },
-      "answerMedia": { "type": "none", "url": "" }
+      "tags": [
+        "capitals",
+        "oceania"
+      ],
+      "clueMedia": {
+        "type": "none",
+        "url": ""
+      },
+      "answerMedia": {
+        "type": "none",
+        "url": ""
+      }
     },
     {
       "id": "fq_geo_3",
       "category": "World Flags & Capitals",
       "clue": "Which country's national flag features a single green cedar tree centered on a white stripe between two red stripes?",
       "answer": "Lebanon",
-      "tags": ["flags", "asia"],
-      "clueMedia": { "type": "none", "url": "" },
-      "answerMedia": { "type": "none", "url": "" }
+      "tags": [
+        "flags",
+        "asia"
+      ],
+      "clueMedia": {
+        "type": "none",
+        "url": ""
+      },
+      "answerMedia": {
+        "type": "none",
+        "url": ""
+      }
     },
     {
       "id": "fq_geo_4",
       "category": "World Flags & Capitals",
       "clue": "Which of South Africa's three official capitals serves as its judicial capital?",
       "answer": "Bloemfontein",
-      "tags": ["capitals", "africa"],
-      "clueMedia": { "type": "none", "url": "" },
-      "answerMedia": { "type": "none", "url": "" }
+      "tags": [
+        "capitals",
+        "africa"
+      ],
+      "clueMedia": {
+        "type": "none",
+        "url": ""
+      },
+      "answerMedia": {
+        "type": "none",
+        "url": ""
+      }
     },
     {
       "id": "fq_geo_5",
       "category": "World Flags & Capitals",
       "clue": "Which country's national flag is the only one in the world that does not contain red, white, or blue?",
       "answer": "Jamaica",
-      "tags": ["flags", "caribbean"],
-      "clueMedia": { "type": "none", "url": "" },
-      "answerMedia": { "type": "none", "url": "" }
+      "tags": [
+        "flags",
+        "caribbean"
+      ],
+      "clueMedia": {
+        "type": "none",
+        "url": ""
+      },
+      "answerMedia": {
+        "type": "none",
+        "url": ""
+      }
     }
   ]
 }
