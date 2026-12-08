@@ -1,0 +1,51 @@
+{
+  "id": "folder_survivor",
+  "name": "🏝️ Survivor Reality TV",
+  "questions": [
+    {
+      "id": "fq_surv_1",
+      "category": "Survivor Reality TV",
+      "clue": "In Survivor: Pearl Islands, which castaway famously lied about his grandmother passing away to win the Loved Ones reward?",
+      "answer": "Johnny Fairplay",
+      "tags": ["survivor", "classic"],
+      "clueMedia": { "type": "none", "url": "" },
+      "answerMedia": { "type": "none", "url": "" }
+    },
+    {
+      "id": "fq_surv_2",
+      "category": "Survivor Reality TV",
+      "clue": "In Survivor: China, which castaway was blindsided and voted out with two unused hidden immunity idols in his pocket?",
+      "answer": "James Clement",
+      "tags": ["survivor", "idols"],
+      "clueMedia": { "type": "none", "url": "" },
+      "answerMedia": { "type": "none", "url": "" }
+    },
+    {
+      "id": "fq_surv_3",
+      "category": "Survivor Reality TV",
+      "clue": "In Survivor 44, what memorable alliance name did Carolyn Wiger, Carson Garrett, and Yam Yam Arocho use?",
+      "answer": "Tika 3",
+      "tags": ["survivor", "new-era"],
+      "clueMedia": { "type": "none", "url": "" },
+      "answerMedia": { "type": "none", "url": "" }
+    },
+    {
+      "id": "fq_surv_4",
+      "category": "Survivor Reality TV",
+      "clue": "In Survivor 47, which castaway masterminded the \"Operation: Italy\" blindside alongside Sam Phalen and Andy Rueda?",
+      "answer": "Genevieve Mushaluk",
+      "tags": ["survivor", "new-era"],
+      "clueMedia": { "type": "none", "url": "" },
+      "answerMedia": { "type": "none", "url": "" }
+    },
+    {
+      "id": "fq_surv_5",
+      "category": "Survivor Reality TV",
+      "clue": "In Survivor: Palau, what was the exact name of the 11-hour, 55-minute Final Immunity Challenge on ocean buoys?",
+      "answer": "Bob-Bob Buoy",
+      "tags": ["survivor", "challenges"],
+      "clueMedia": { "type": "none", "url": "" },
+      "answerMedia": { "type": "none", "url": "" }
+    }
+  ]
+}

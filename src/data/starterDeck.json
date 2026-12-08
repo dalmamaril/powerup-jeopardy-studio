@@ -1,0 +1,110 @@
+{
+  "id": "deck_christmas_starter",
+  "name": "🎄 Christmas Party Power-Up Trivia",
+  "updatedAt": "2026-12-08T00:00:00.000Z",
+  "stages": [
+    {
+      "id": "stage_xmas_1",
+      "type": "board",
+      "data": {
+        "id": "board_xmas_1",
+        "name": "Round 1: Holiday Jeopardy!",
+        "categories": [
+          {
+            "id": "cat_movies",
+            "name": "Holiday Movies",
+            "questions": [
+              { "id": "q_m1", "points": 200, "clue": "In \"Home Alone\", where is the McCallister family flying when they accidentally leave Kevin behind?", "answer": "Paris, France", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" },
+              { "id": "q_m2", "points": 400, "clue": "What is the name of the head elf played by Will Ferrell in the 2003 comedy \"Elf\"?", "answer": "Buddy Hobbs (Buddy the Elf)", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" },
+              { "id": "q_m3", "points": 600, "clue": "In \"The Polar Express\", what is the first gift of Christmas chosen by the hero boy?", "answer": "A silver sleigh bell", "dailyDouble": true, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" },
+              { "id": "q_m4", "points": 800, "clue": "In \"National Lampoon's Christmas Vacation\", how many imported Italian twinkle lights does Clark Griswold staple to his house?", "answer": "25,000 lights", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" }
+            ]
+          },
+          {
+            "id": "cat_carols",
+            "name": "Carols & Lyrics",
+            "questions": [
+              { "id": "q_c1", "points": 200, "clue": "In \"The Twelve Days of Christmas\", what gift is given on the fifth day?", "answer": "Five golden rings", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" },
+              { "id": "q_c2", "points": 400, "clue": "Which holiday song was actually written for Thanksgiving in 1857 before becoming a Christmas classic?", "answer": "Jingle Bells", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" },
+              { "id": "q_c3", "points": 600, "clue": "Finish this lyric from \"Frosty the Snowman\": \"With a corncob pipe and a button nose, and two eyes made out of ____.\"", "answer": "Coal", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" },
+              { "id": "q_c4", "points": 800, "clue": "Who holds the Guinness World Record for the best-selling single of all time with \"White Christmas\"?", "answer": "Bing Crosby", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" }
+            ]
+          },
+          {
+            "id": "cat_traditions",
+            "name": "Global Traditions",
+            "questions": [
+              { "id": "q_t1", "points": 200, "clue": "In which country did the tradition of putting up a decorated Christmas tree originate in the 16th century?", "answer": "Germany", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" },
+              { "id": "q_t2", "points": 400, "clue": "In Japan, millions of families traditionally order dinner from which American fast-food chain on Christmas Eve?", "answer": "KFC (Kentucky Fried Chicken)", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" },
+              { "id": "q_t3", "points": 600, "clue": "What spiced egg-and-dairy holiday drink is traditionally served warm or chilled with nutmeg?", "answer": "Eggnog", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" },
+              { "id": "q_t4", "points": 800, "clue": "In Iceland, 13 mischievous trolls known as the \"Yule Lads\" leave gifts—or rotting potatoes—in children's ____.", "answer": "Shoes (placed on windowsills)", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" }
+            ]
+          },
+          {
+            "id": "cat_santa",
+            "name": "Santa's Workshop",
+            "questions": [
+              { "id": "q_s1", "points": 200, "clue": "Besides Rudolph, name any THREE of Santa's original eight reindeer.", "answer": "Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner, Blitzen", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" },
+              { "id": "q_s2", "points": 400, "clue": "What is the name of the Grinch's loyal dog in Dr. Seuss's \"How the Grinch Stole Christmas!\"?", "answer": "Max", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" },
+              { "id": "q_s3", "points": 600, "clue": "Which reindeer is Rudolph's father according to the classic 1964 Rankin/Bass TV special?", "answer": "Donner", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" },
+              { "id": "q_s4", "points": 800, "clue": "What retail department store created Rudolph the Red-Nosed Reindeer as a 1939 coloring book promotion?", "answer": "Montgomery Ward", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "stage_xmas_2",
+      "type": "board",
+      "data": {
+        "id": "board_xmas_2",
+        "name": "Round 2: Double Chaos Jeopardy!",
+        "categories": [
+          {
+            "id": "cat_tv",
+            "name": "Pop Culture & TV",
+            "questions": [
+              { "id": "q_tv1", "points": 400, "clue": "In \"The Office\", what game turns the Scranton branch Christmas party into chaos when Michael buys an iPod?", "answer": "Yankee Swap (White Elephant)", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" },
+              { "id": "q_tv2", "points": 800, "clue": "In \"Friends\", Ross dresses up as what quirky character to teach Ben about Hanukkah?", "answer": "The Holiday Armadillo", "dailyDouble": true, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" },
+              { "id": "q_tv3", "points": 1200, "clue": "What fictional holiday was invented by Frank Costanza on \"Seinfeld\" featuring an aluminum pole and \"Airing of Grievances\"?", "answer": "Festivus", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" }
+            ]
+          },
+          {
+            "id": "cat_feasts",
+            "name": "Holiday Feasts",
+            "questions": [
+              { "id": "q_f1", "points": 400, "clue": "What red-and-white striped candy is shaped like a shepherd's staff?", "answer": "Candy cane", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" },
+              { "id": "q_f2", "points": 800, "clue": "In Charles Dickens' \"A Christmas Carol\", what kind of bird does Ebenezer Scrooge send to the Cratchit family?", "answer": "A prize turkey", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" },
+              { "id": "q_f3", "points": 1200, "clue": "Traditionally hidden inside Christmas puddings in the UK, finding this item is said to bring wealth in the coming year.", "answer": "A silver coin (sixpence)", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" }
+            ]
+          },
+          {
+            "id": "cat_science",
+            "name": "Winter Science",
+            "questions": [
+              { "id": "q_sc1", "points": 400, "clue": "How many sides (or main symmetrical branches) does a classic ice crystal snowflake have?", "answer": "Six (6)", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" },
+              { "id": "q_sc2", "points": 800, "clue": "What is the astronomical name for the shortest day and longest night of the year in December?", "answer": "Winter Solstice", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" },
+              { "id": "q_sc3", "points": 1200, "clue": "Which plant with bright red leaves—native to Mexico—is the most popular potted Christmas plant?", "answer": "Poinsettia", "dailyDouble": false, "mediaType": "none", "mediaUrl": "", "answerMediaType": "none", "answerMediaUrl": "" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "stage_xmas_final",
+      "type": "single",
+      "data": {
+        "id": "sq_xmas_final",
+        "title": "Final Holiday Wager",
+        "clue": "Written in 1944 by Hugh Martin and Ralph Blane for Judy Garland in \"Meet Me in St. Louis\", this bittersweet holiday song originally contained the much darker lyric \"Have yourself a merry little Christmas, it may be your last.\"",
+        "answer": "Have Yourself a Merry Little Christmas",
+        "points": 1000,
+        "isFinalWager": true,
+        "mediaType": "none",
+        "mediaUrl": "",
+        "answerMediaType": "none",
+        "answerMediaUrl": ""
+      }
+    }
+  ]
+}

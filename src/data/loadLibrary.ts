@@ -1,0 +1,53 @@
+import type { BoardData, CategoryFolder, GameDeck, SavedRoundTemplate } from '../types/trivia';
+import { uid } from '../constants/powers';
+import starterDeckJson from './starterDeck.json';
+import savedRoundsJson from './savedRounds.json';
+
+const categoryModules = import.meta.glob('./categories/*.json', { eager: true });
+
+export function loadBuiltInCategories(): CategoryFolder[] {
+  return Object.entries(categoryModules).map(([path, mod]: [string, any]) => {
+    const data = mod.default || mod;
+    const fallbackName = path.split('/').pop()?.replace('.json', '') || 'Category';
+    return {
+      id: data.id || `folder_${fallbackName}`,
+      name: data.name || fallbackName,
+      questions: Array.isArray(data.questions) ? data.questions : []
+    };
+  });
+}
+
+export function loadStarterDecks(): GameDeck[] {
+  return [starterDeckJson as GameDeck];
+}
+
+export function loadBuiltInSavedRounds(): SavedRoundTemplate[] {
+  return savedRoundsJson as SavedRoundTemplate[];
+}
+
+export function createBlankBoard(
+  name = 'New Jeopardy Round',
+  numCats = 4,
+  numRows = 4,
+  basePts = 200
+): BoardData {
+  return {
+    id: uid('board'),
+    name,
+    categories: Array.from({ length: numCats }).map((_, cIdx) => ({
+      id: uid('cat'),
+      name: `Category ${cIdx + 1}`,
+      questions: Array.from({ length: numRows }).map((__, rIdx) => ({
+        id: uid('q'),
+        points: (rIdx + 1) * basePts,
+        clue: `Sample clue for Category ${cIdx + 1} (${(rIdx + 1) * basePts} pts)`,
+        answer: `Sample Answer ${rIdx + 1}`,
+        dailyDouble: false,
+        mediaType: 'none',
+        mediaUrl: '',
+        answerMediaType: 'none',
+        answerMediaUrl: ''
+      }))
+    }))
+  };
+}

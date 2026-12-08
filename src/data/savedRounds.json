@@ -1,0 +1,19 @@
+[
+  {
+    "id": "round_template_final_holiday",
+    "type": "single",
+    "name": "Final Holiday Wager",
+    "data": {
+      "id": "sq_xmas_final_tpl",
+      "title": "Final Holiday Wager",
+      "clue": "Written in 1944 by Hugh Martin and Ralph Blane for Judy Garland in \"Meet Me in St. Louis\", this bittersweet holiday song originally contained the much darker lyric \"Have yourself a merry little Christmas, it may be your last.\"",
+      "answer": "Have Yourself a Merry Little Christmas",
+      "points": 1000,
+      "isFinalWager": true,
+      "mediaType": "none",
+      "mediaUrl": "",
+      "answerMediaType": "none",
+      "answerMediaUrl": ""
+    }
+  }
+]

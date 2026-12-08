@@ -1,0 +1,42 @@
+{
+  "id": "folder_music",
+  "name": "🎵 Guess the Song & Music Videos",
+  "questions": [
+    {
+      "id": "fq_mus_1",
+      "category": "Guess the Song & Music Videos",
+      "clue": "\"Is this the real life? Is this just fantasy? Caught in a landslide, no escape from reality...\" — Name the song and artist.",
+      "answer": "Bohemian Rhapsody by Queen",
+      "tags": ["music", "lyrics"],
+      "clueMedia": { "type": "none", "url": "" },
+      "answerMedia": { "type": "none", "url": "" }
+    },
+    {
+      "id": "fq_mus_2",
+      "category": "Guess the Song & Music Videos",
+      "clue": "Which 1985 a-ha music video blends rotoscoped pencil-sketch comic animation with live action in a diner?",
+      "answer": "Take On Me by a-ha",
+      "tags": ["music-video", "80s"],
+      "clueMedia": { "type": "none", "url": "" },
+      "answerMedia": { "type": "none", "url": "" }
+    },
+    {
+      "id": "fq_mus_3",
+      "category": "Guess the Song & Music Videos",
+      "clue": "Which 1991 Nirvana music video features anarchy cheerleaders and a mosh pit inside a high school gymnasium?",
+      "answer": "Smells Like Teen Spirit by Nirvana",
+      "tags": ["music-video", "90s"],
+      "clueMedia": { "type": "none", "url": "" },
+      "answerMedia": { "type": "none", "url": "" }
+    },
+    {
+      "id": "fq_mus_4",
+      "category": "Guess the Song & Music Videos",
+      "clue": "Which band performed synchronized treadmill choreography in one continuous tracking shot in their 2006 hit \"Here It Goes Again\"?",
+      "answer": "OK Go",
+      "tags": ["music-video", "2000s"],
+      "clueMedia": { "type": "none", "url": "" },
+      "answerMedia": { "type": "none", "url": "" }
+    }
+  ]
+}
