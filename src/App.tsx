@@ -308,7 +308,10 @@ export default function App() {
         powerQuantities: g.config.powerQuantities,
         hostSecrets,
         players: g.players.map((p) => {
-          const armedList = (ts?.armedPowers || []).filter((ap) => ap.casterId === p.id);
+          const isCluePhase = g.phase === 'pre_answer' || g.phase === 'answering' || g.phase === 'reveal';
+          const armedList = isCluePhase
+            ? (ts?.armedPowers || []).filter((ap) => ap.casterId === p.id)
+            : [];
           return {
             id: p.id,
             name: p.name,
@@ -950,7 +953,7 @@ export default function App() {
   ): LiveGameState => {
     const stage = baseGame.deck.stages[stageIdx];
     if (!stage) {
-      return { ...baseGame, stageIdx, phase: 'podium' };
+      return { ...baseGame, stageIdx, activeClue: null, turnState: null, phase: 'podium' };
     }
 
     let updatedPlayers = baseGame.players;
@@ -967,6 +970,8 @@ export default function App() {
     if (stage.type === 'board') {
       return {
         ...nextGame,
+        activeClue: null,
+        turnState: null,
         highlightedTileKey: null,
         phase: nextGame.config.enableCategorySlideshow ? 'slideshow' : 'board',
         slideshowIndex: 0
@@ -1136,7 +1141,13 @@ export default function App() {
         });
 
         if (remaining === 0) {
-          return { ...prev, players: updatedPlayers, phase: 'board_complete' };
+          return {
+            ...prev,
+            players: updatedPlayers,
+            activeClue: null,
+            turnState: null,
+            phase: 'board_complete'
+          };
         }
 
         let nextPickerId = prev.activePickerId;
@@ -1154,6 +1165,8 @@ export default function App() {
           activePickerId: nextPickerId,
           lastWinners: winners,
           allMissedLastTurn: winners.length === 0,
+          activeClue: null,
+          turnState: null,
           phase: 'board'
         };
       }

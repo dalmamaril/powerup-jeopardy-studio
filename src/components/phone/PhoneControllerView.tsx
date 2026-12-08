@@ -124,8 +124,12 @@ export function PhoneControllerView({
   const me = snap.players.find((p: any) => p.id === phoneState.selectedPlayerId);
   const isPre = snap.phase === 'pre_answer';
   const isAnswering = snap.phase === 'answering';
+  const isReveal = snap.phase === 'reveal';
+  const isClueActive = isPre || isAnswering || isReveal;
   const isWhiteboard = snap.answerInputMode === 'whiteboard';
-  const armedList: Array<{ powerId: PowerId; targets: string[]; locked?: boolean }> = me.armedPowersList || [];
+  const armedList: Array<{ powerId: PowerId; targets: string[]; locked?: boolean }> = isClueActive
+    ? me.armedPowersList || []
+    : [];
   const hasClearablePowers = armedList.some((ap) => !ap.locked);
 
   const configuredQuantities: Record<PowerId, number> = snap.powerQuantities || {
