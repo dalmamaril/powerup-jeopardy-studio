@@ -358,6 +358,7 @@ export default function App() {
         const player = prev.players.find((p) => p.id === casterId);
         const def = POWER_DEFS[powerId];
         if (!player || !def || (player.powers[powerId] || 0) <= 0) return prev;
+        if (prev.phase !== 'pre_answer' && prev.phase !== 'answering') return prev;
         if (prev.activeClue?.isDailyDoubleActive || prev.activeClue?.isFinalWager) return prev;
 
         const existingLocked = prev.turnState.armedPowers.find(
@@ -386,6 +387,7 @@ export default function App() {
   const disarmPlayerPower = useCallback((casterId: string, powerId: PowerId | null = null) => {
     setGame((prev) => {
       if (!prev || !prev.turnState) return prev;
+      if (prev.phase !== 'pre_answer' && prev.phase !== 'answering') return prev;
       return {
         ...prev,
         turnState: {

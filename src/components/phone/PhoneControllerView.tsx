@@ -127,10 +127,11 @@ export function PhoneControllerView({
   const isReveal = snap.phase === 'reveal';
   const isClueActive = isPre || isAnswering || isReveal;
   const isWhiteboard = snap.answerInputMode === 'whiteboard';
+  const canModifyPowers = isPre || isAnswering;
   const armedList: Array<{ powerId: PowerId; targets: string[]; locked?: boolean }> = isClueActive
     ? me.armedPowersList || []
     : [];
-  const hasClearablePowers = armedList.some((ap) => !ap.locked);
+  const hasClearablePowers = canModifyPowers && armedList.some((ap) => !ap.locked);
 
   const configuredQuantities: Record<PowerId, number> = snap.powerQuantities || {
     double: 0,
@@ -146,6 +147,7 @@ export function PhoneControllerView({
   );
 
   const getPowerAvailability = (k: PowerId): { available: boolean; reason: string } => {
+    if (isReveal) return { available: false, reason: 'Reveal Phase' };
     const alreadyLocked = armedList.some((ap) => ap.powerId === k && ap.locked);
     if (alreadyLocked) return { available: false, reason: 'LOCKED IN 🔒' };
     const remaining = me.powers?.[k] ?? 0;
@@ -169,6 +171,7 @@ export function PhoneControllerView({
   const maxFinalWager = me.score <= 0 ? snap.finalZeroCap || 1000 : me.score;
 
   const togglePhonePower = (powerId: PowerId) => {
+    if (!canModifyPowers) return;
     const existing = armedList.find((ap) => ap.powerId === powerId);
     if (existing) {
       if (existing.locked) {
@@ -311,7 +314,7 @@ export function PhoneControllerView({
                 const def = POWER_DEFS[k];
                 const armedObj = armedList.find((ap) => ap.powerId === k);
                 const isArmed = !!armedObj;
-                const isLocked = !!armedObj?.locked;
+                const isLocked = !!armedObj?.locked || (isArmed && isReveal);
                 const remaining = me.powers?.[k] ?? 0;
                 const { available, reason } = getPowerAvailability(k);
                 const isDisabled = !isLocked && !isArmed && !available;
@@ -321,7 +324,7 @@ export function PhoneControllerView({
                     type="button"
                     disabled={isDisabled || isLocked}
                     onClick={() => {
-                      if (!available && !isArmed) return;
+                      if (!canModifyPowers || (!available && !isArmed)) return;
                       togglePhonePower(k);
                     }}
                     className={`p-3 rounded-xl border text-left flex items-center justify-between transition ${
@@ -338,7 +341,7 @@ export function PhoneControllerView({
                       {def.icon} {def.name} ({remaining} left)
                     </span>
                     <span className="text-xs font-semibold">
-                      {isLocked ? 'LOCKED IN 🔒' : isArmed ? 'ARMED ✓' : reason}
+                      {isArmed && isReveal ? 'USED 🔒' : isLocked ? 'LOCKED IN 🔒' : isArmed ? 'ARMED ✓' : reason}
                     </span>
                   </button>
                 );
@@ -353,7 +356,7 @@ export function PhoneControllerView({
               )}
             </div>
 
-            {armedList
+            {canModifyPowers && armedList
               .filter((ap) => !ap.locked && (ap.powerId === 'freeze' || ap.powerId === 'copy' || ap.powerId === 'swap'))
               .map((ap) => {
                 const isInvalidSwap = ap.powerId === 'swap' && (ap.targets || []).length !== 2;
