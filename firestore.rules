@@ -1,0 +1,34 @@
+rules_version = '2';
+
+// Shared library for Power-Up Jeopardy.
+// Only signed-in Google users whose lowercased email has a document in /allowedUsers may read or write.
+// Manage that allowlist in the Firebase console (Firestore → allowedUsers → Add document, ID = email).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isEditor() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/allowedUsers/$(request.auth.token.email.lower()));
+    }
+
+    // A user may check their own allowlist entry (the app does this right after sign-in). Nobody can edit it from the app.
+    match /allowedUsers/{email} {
+      allow get: if request.auth != null && request.auth.token.email.lower() == email;
+      allow list, write: if false;
+    }
+
+    match /decks/{id} {
+      allow read, write: if isEditor();
+    }
+    match /categories/{id} {
+      allow read, write: if isEditor();
+    }
+    match /savedRounds/{id} {
+      allow read, write: if isEditor();
+    }
+    match /meta/{id} {
+      allow read, write: if isEditor();
+    }
+  }
+}

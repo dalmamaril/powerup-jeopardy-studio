@@ -1,10 +1,10 @@
 import type { BoardData, CategoryFolder, GameDeck, SavedRoundTemplate } from '../types/trivia';
 import { uid } from '../constants/powers';
-import starterDeckJson from './starterDeck.json';
-import christmasPartyDeckJson from './gc_de_vera_christmas_party.json';
 import savedRoundsJson from './savedRounds.json';
 
 const categoryModules = import.meta.glob('./categories/*.json', { eager: true });
+// Any JSON in src/data with a `stages` array is a built-in deck (scripts/seed-firestore.mjs uses the same rule).
+const deckModules = import.meta.glob('./*.json', { eager: true });
 
 export function loadBuiltInCategories(): CategoryFolder[] {
   return Object.entries(categoryModules).map(([path, mod]: [string, any]) => {
@@ -31,7 +31,9 @@ export function mergeBuiltInCategories(savedFolders: CategoryFolder[]): Category
 }
 
 export function loadStarterDecks(): GameDeck[] {
-  return [christmasPartyDeckJson as GameDeck, starterDeckJson as GameDeck];
+  return Object.values(deckModules)
+    .map((mod: any) => mod.default || mod)
+    .filter((d: any) => d && !Array.isArray(d) && Array.isArray(d.stages)) as GameDeck[];
 }
 
 export function mergeStarterDecks(savedDecks: GameDeck[]): GameDeck[] {

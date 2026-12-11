@@ -22,6 +22,10 @@ import {
 } from './engine/powerResolver';
 import { SoundFX } from './engine/soundFX';
 import { ConfirmDeleteModal, ToastList } from './components/common/CommonUI';
+import { CloudGateScreen } from './components/common/CloudGate';
+import { useCloudAuth } from './data/cloudAuth';
+import { useCloudLibrary } from './data/cloudLibrary';
+import { firebaseEnabled } from './firebase';
 import {
   HostSecretInputModal,
   LiveGameplayView,
@@ -51,6 +55,14 @@ import type {
 } from './types/trivia';
 
 const ROOM_CODE_STORAGE_KEY = 'powerup_jeopardy_room_code_v1';
+
+// Phones and the host companion get everything over PeerJS; only the stage display talks to Firebase.
+const IS_STAGE_MODE = (() => {
+  const mode = new URLSearchParams(window.location.search).get('mode');
+  return mode !== 'phone' && mode !== 'host';
+})();
+// When Firebase is configured, the deck library lives in Firestore instead of localStorage.
+const USE_CLOUD_LIBRARY = firebaseEnabled && IS_STAGE_MODE;
 
 function getOrCreatePersistentRoomCode(): string {
   try {
@@ -228,15 +240,16 @@ export default function App() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.decks) && parsed.decks.length) {
+        // In cloud mode the library comes from Firestore; only device settings are read here.
+        if (!USE_CLOUD_LIBRARY && Array.isArray(parsed.decks) && parsed.decks.length) {
           const mergedDecks = mergeStarterDecks(parsed.decks);
           setDecks(mergedDecks);
           setEditingDeckId(mergedDecks[0].id);
         }
-        if (Array.isArray(parsed.questionFolders) && parsed.questionFolders.length) {
+        if (!USE_CLOUD_LIBRARY && Array.isArray(parsed.questionFolders) && parsed.questionFolders.length) {
           setQuestionFolders(mergeBuiltInCategories(parsed.questionFolders));
         }
-        if (Array.isArray(parsed.savedRounds)) {
+        if (!USE_CLOUD_LIBRARY && Array.isArray(parsed.savedRounds)) {
           setSavedRounds(parsed.savedRounds);
         }
         if (parsed.config) {
@@ -255,12 +268,39 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ decks, questionFolders, savedRounds, config, lobbyPlayers })
-      );
+      if (USE_CLOUD_LIBRARY) {
+        // Library is in Firestore; keep this device's settings local (an older local library is left as-is).
+        const prev = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...prev, config, lobbyPlayers }));
+      } else {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ decks, questionFolders, savedRounds, config, lobbyPlayers })
+        );
+      }
     } catch {}
   }, [decks, questionFolders, savedRounds, config, lobbyPlayers]);
+
+  const cloudAuth = useCloudAuth(USE_CLOUD_LIBRARY);
+  const cloudLibraryStatus = useCloudLibrary({
+    enabled: USE_CLOUD_LIBRARY && cloudAuth.status === 'ready',
+    decks,
+    setDecks,
+    folders: questionFolders,
+    setFolders: setQuestionFolders,
+    rounds: savedRounds,
+    setRounds: setSavedRounds,
+    onError: (msg) => addToast(msg, 'error')
+  });
+
+  // Another host may delete the deck this screen had selected.
+  useEffect(() => {
+    if (!decks.length) return;
+    if (!decks.some((d) => d.id === editingDeckId)) setEditingDeckId(decks[0].id);
+    if (!decks.some((d) => d.id === config.selectedDeckId)) {
+      setConfig((prev) => ({ ...prev, selectedDeckId: decks[0].id }));
+    }
+  }, [decks, editingDeckId, config.selectedDeckId]);
 
   const buildSnapshot = useCallback(
     (includeHostSecrets = false) => {
@@ -1324,6 +1364,22 @@ export default function App() {
     );
   }
 
+  if (
+    USE_CLOUD_LIBRARY &&
+    (cloudAuth.status !== 'ready' || cloudLibraryStatus === 'loading')
+  ) {
+    return (
+      <CloudGateScreen
+        status={cloudAuth.status}
+        libraryLoading={cloudAuth.status === 'ready'}
+        user={cloudAuth.user}
+        error={cloudAuth.error}
+        onSignIn={cloudAuth.signIn}
+        onSignOut={cloudAuth.logOut}
+      />
+    );
+  }
+
   const totalPowersPerPlayer = POWER_KEYS.reduce((sum, k) => {
     if (config.answeringMode === 'classic' && (k === 'copy' || k === 'swap')) return sum;
     return sum + (config.powerQuantities[k] ?? 0);
@@ -1413,6 +1469,23 @@ export default function App() {
               >
                 <span>🔐 PIN: <strong>{showHostPin ? hostSecretPin : '••••'}</strong></span>
                 <span className="text-[10px] opacity-75">{showHostPin ? '🙈' : '👁️'}</span>
+              </button>
+            )}
+            {USE_CLOUD_LIBRARY && cloudAuth.user && (
+              <button
+                onClick={() =>
+                  setConfirmDialog({
+                    title: 'Sign out?',
+                    message: `You're signed in as ${cloudAuth.user?.email}. Signing out returns this screen to the sign-in page.`,
+                    confirmLabel: 'Sign out',
+                    onConfirm: () => void cloudAuth.logOut()
+                  })
+                }
+                className="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-slate-300 transition flex items-center gap-1.5"
+                title={`Signed in as ${cloudAuth.user.email}. Click to sign out.`}
+              >
+                <span className={cloudLibraryStatus === 'ready' ? 'text-emerald-400' : 'text-rose-400'}>☁️</span>
+                <span className="hidden lg:inline max-w-[140px] truncate">{cloudAuth.user.email}</span>
               </button>
             )}
             <button
