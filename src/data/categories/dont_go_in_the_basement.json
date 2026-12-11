@@ -1,0 +1,61 @@
+{
+  "id": "cat_dont_go_in_the_basement",
+  "name": "Don't Go in the Basement!",
+  "questions": [
+    {
+      "id": "hor_200",
+      "points": 200,
+      "clue": "This actor pulls double duty in Ryan Coogler's 2025 Mississippi-set vampire horror film Sinners, playing identical twin brothers Smoke and Stack.",
+      "answer": "Michael B. Jordan",
+      "dailyDouble": false,
+      "mediaType": "none",
+      "mediaUrl": "",
+      "answerMediaType": "none",
+      "answerMediaUrl": ""
+    },
+    {
+      "id": "hor_400",
+      "points": 400,
+      "clue": "Directed by John Carpenter on a $325,000 budget, this 1978 slasher classic features the iconic 5/4 time signature synthesizer theme heard here.",
+      "answer": "Halloween",
+      "dailyDouble": false,
+      "mediaType": "audio",
+      "mediaUrl": "/media/dont_go_in_the_basement/halloween_theme.m4a",
+      "answerMediaType": "none",
+      "answerMediaUrl": ""
+    },
+    {
+      "id": "hor_600",
+      "points": 600,
+      "clue": "Directed by Takashi Miike, this 2003 Japanese supernatural horror film centers on a cursed ringtone that leaves victims a voicemail from the future\u2014containing the exact date, time, and audio of their own impending death.",
+      "answer": "One Missed Call (Chakushin Ari)",
+      "dailyDouble": false,
+      "mediaType": "none",
+      "mediaUrl": "",
+      "answerMediaType": "none",
+      "answerMediaUrl": ""
+    },
+    {
+      "id": "hor_800",
+      "points": 800,
+      "clue": "In the 2006 Filipino horror film White Lady, Angelica Panganiban plays Christina, a vengeful ghost who hums this traditional lullaby (heard here)\u2014written in this Philippine regional language.",
+      "answer": "Hiligaynon (Ilonggo)",
+      "dailyDouble": false,
+      "mediaType": "audio",
+      "mediaUrl": "/media/dont_go_in_the_basement/ili_ili_tulog_anay.m4a",
+      "answerMediaType": "none",
+      "answerMediaUrl": ""
+    },
+    {
+      "id": "hor_1000",
+      "points": 1000,
+      "clue": "Portrayed by Friday the 13th stunt legend Kane Hodder, the deformed slasher Victor Crowley (pictured here) haunts Louisiana's Honey Island Swamp in this 2006 Adam Green cult horror film.",
+      "answer": "Hatchet",
+      "dailyDouble": false,
+      "mediaType": "image",
+      "mediaUrl": "/media/dont_go_in_the_basement/victor-crowley.webp",
+      "answerMediaType": "none",
+      "answerMediaUrl": ""
+    }
+  ]
+}
