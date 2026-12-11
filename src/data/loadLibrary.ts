@@ -1,6 +1,7 @@
 import type { BoardData, CategoryFolder, GameDeck, SavedRoundTemplate } from '../types/trivia';
 import { uid } from '../constants/powers';
 import starterDeckJson from './starterDeck.json';
+import christmasPartyDeckJson from './gc_de_vera_christmas_party.json';
 import savedRoundsJson from './savedRounds.json';
 
 const categoryModules = import.meta.glob('./categories/*.json', { eager: true });
@@ -30,7 +31,14 @@ export function mergeBuiltInCategories(savedFolders: CategoryFolder[]): Category
 }
 
 export function loadStarterDecks(): GameDeck[] {
-  return [starterDeckJson as GameDeck];
+  return [christmasPartyDeckJson as GameDeck, starterDeckJson as GameDeck];
+}
+
+export function mergeStarterDecks(savedDecks: GameDeck[]): GameDeck[] {
+  const builtIn = loadStarterDecks();
+  const existingIds = new Set(savedDecks.map((d) => d.id));
+  const missingDecks = builtIn.filter((b) => !existingIds.has(b.id));
+  return missingDecks.length > 0 ? [...missingDecks, ...savedDecks] : savedDecks;
 }
 
 export function loadBuiltInSavedRounds(): SavedRoundTemplate[] {

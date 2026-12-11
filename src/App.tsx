@@ -11,7 +11,8 @@ import {
   loadBuiltInCategories,
   loadBuiltInSavedRounds,
   loadStarterDecks,
-  mergeBuiltInCategories
+  mergeBuiltInCategories,
+  mergeStarterDecks
 } from './data/loadLibrary';
 import {
   buildStartingPowers,
@@ -89,10 +90,10 @@ export default function App() {
   const [savedRounds, setSavedRounds] = useState<SavedRoundTemplate[]>(() =>
     loadBuiltInSavedRounds()
   );
-  const [editingDeckId, setEditingDeckId] = useState<string>('deck_christmas_starter');
+  const [editingDeckId, setEditingDeckId] = useState<string>(() => loadStarterDecks()[0]?.id || 'deck_christmas_starter');
 
-  const [config, setConfig] = useState<GameConfig>({
-    selectedDeckId: 'deck_christmas_starter',
+  const [config, setConfig] = useState<GameConfig>(() => ({
+    selectedDeckId: loadStarterDecks()[0]?.id || 'deck_christmas_starter',
     answeringMode: 'everyone',
     answerInputMode: 'phone_text',
     wrongPenalty: false,
@@ -105,7 +106,7 @@ export default function App() {
     finalWrongPenalty: true,
     finalZeroCap: 1000,
     powerQuantities: { double: 0, freeze: 0, copy: 0, swap: 0, shield: 0 }
-  });
+  }));
 
   const [lobbyPlayers, setLobbyPlayers] = useState<LobbyPlayer[]>([
     { id: 'p_1', name: 'Player 1' },
@@ -228,8 +229,9 @@ export default function App() {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.decks) && parsed.decks.length) {
-          setDecks(parsed.decks);
-          setEditingDeckId(parsed.decks[0].id);
+          const mergedDecks = mergeStarterDecks(parsed.decks);
+          setDecks(mergedDecks);
+          setEditingDeckId(mergedDecks[0].id);
         }
         if (Array.isArray(parsed.questionFolders) && parsed.questionFolders.length) {
           setQuestionFolders(mergeBuiltInCategories(parsed.questionFolders));
@@ -1582,11 +1584,11 @@ export default function App() {
 
       {slotMachineModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-          <div className="bg-slate-900 border border-slate-700/80 rounded-3xl shadow-2xl w-full max-w-md p-7 text-center space-y-4 animate-pop">
-            <div className="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-black uppercase tracking-wider">
+          <div className="bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl w-full max-w-md p-6 text-center space-y-5 animate-pop">
+            <div className={`inline-block px-3.5 py-1 rounded-full border text-xs font-black uppercase tracking-widest ${slotMachineModal.accent === 'indigo' ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-300' : 'bg-amber-500/20 border-amber-500/40 text-amber-300'}`}>
               {slotMachineModal.badge}
             </div>
-            <h3 className="text-lg font-extrabold text-white">{slotMachineModal.title}</h3>
+            <h3 className="text-xl font-black text-white">{slotMachineModal.title}</h3>
             <div className={`bg-slate-950 border-2 rounded-2xl p-6 shadow-inner ${slotMachineModal.accent === 'indigo' ? 'border-indigo-500/70' : 'border-amber-500/70'}`}>
               <div className="text-2xl sm:text-3xl font-black text-amber-400 tracking-tight">{slotMachineModal.currentLabel}</div>
             </div>
