@@ -1,0 +1,531 @@
+{
+  "id": "deck_mxj75mua_bvji6",
+  "name": "GC De Vera Christmas Party",
+  "updatedAt": "2026-12-11T16:25:04.738Z",
+  "stages": [
+    {
+      "id": "stage_mxj75mua_v1eau",
+      "type": "board",
+      "data": {
+        "id": "board_mxj75mua_rlm6q",
+        "name": "Round 1: Jeopardy!",
+        "categories": [
+          {
+            "id": "cat_mxj75mua_9xy78",
+            "name": "Category 1",
+            "questions": [
+              {
+                "id": "q_mxj75mua_siw81",
+                "points": 200,
+                "clue": "Sample clue for Category 1 (200 pts)",
+                "answer": "Sample Answer 1",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj75mua_mp06s",
+                "points": 400,
+                "clue": "Sample clue for Category 1 (400 pts)",
+                "answer": "Sample Answer 2",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj75mua_qzobe",
+                "points": 600,
+                "clue": "Sample clue for Category 1 (600 pts)",
+                "answer": "Sample Answer 3",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj75mua_tb2jd",
+                "points": 800,
+                "clue": "Sample clue for Category 1 (800 pts)",
+                "answer": "Sample Answer 4",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj777u1_c4yqs",
+                "points": 1000,
+                "clue": "New clue (1000 pts)",
+                "answer": "New answer",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              }
+            ]
+          },
+          {
+            "id": "cat_mxj75mua_jsezl",
+            "name": "Category 2",
+            "questions": [
+              {
+                "id": "q_mxj75mua_xupd9",
+                "points": 200,
+                "clue": "Sample clue for Category 2 (200 pts)",
+                "answer": "Sample Answer 1",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj75mua_imzfv",
+                "points": 400,
+                "clue": "Sample clue for Category 2 (400 pts)",
+                "answer": "Sample Answer 2",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj75mua_d1gfp",
+                "points": 600,
+                "clue": "Sample clue for Category 2 (600 pts)",
+                "answer": "Sample Answer 3",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj75mua_78kek",
+                "points": 800,
+                "clue": "Sample clue for Category 2 (800 pts)",
+                "answer": "Sample Answer 4",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj777u1_zmwvq",
+                "points": 1000,
+                "clue": "New clue (1000 pts)",
+                "answer": "New answer",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              }
+            ]
+          },
+          {
+            "id": "cat_mxj75mua_ai4ff",
+            "name": "Category 3",
+            "questions": [
+              {
+                "id": "q_mxj75mua_kg57p",
+                "points": 200,
+                "clue": "Sample clue for Category 3 (200 pts)",
+                "answer": "Sample Answer 1",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj75mua_upakv",
+                "points": 400,
+                "clue": "Sample clue for Category 3 (400 pts)",
+                "answer": "Sample Answer 2",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj75mua_m1xtq",
+                "points": 600,
+                "clue": "Sample clue for Category 3 (600 pts)",
+                "answer": "Sample Answer 3",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj75mua_2c14d",
+                "points": 800,
+                "clue": "Sample clue for Category 3 (800 pts)",
+                "answer": "Sample Answer 4",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj777u1_b4fhv",
+                "points": 1000,
+                "clue": "New clue (1000 pts)",
+                "answer": "New answer",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              }
+            ]
+          },
+          {
+            "id": "cat_mxj75mua_9xnp4",
+            "name": "Category 4",
+            "questions": [
+              {
+                "id": "q_mxj75mua_0rw40",
+                "points": 200,
+                "clue": "Sample clue for Category 4 (200 pts)",
+                "answer": "Sample Answer 1",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj75mua_56p8u",
+                "points": 400,
+                "clue": "Sample clue for Category 4 (400 pts)",
+                "answer": "Sample Answer 2",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj75mua_w27dr",
+                "points": 600,
+                "clue": "Sample clue for Category 4 (600 pts)",
+                "answer": "Sample Answer 3",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj75mua_ju0or",
+                "points": 800,
+                "clue": "Sample clue for Category 4 (800 pts)",
+                "answer": "Sample Answer 4",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj777u1_cdgzx",
+                "points": 1000,
+                "clue": "New clue (1000 pts)",
+                "answer": "New answer",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "stage_mxj76uw8_0bqkl",
+      "type": "board",
+      "data": {
+        "id": "board_mxj76uw8_mllqv",
+        "name": "Round 2: Double Jeopardy!",
+        "categories": [
+          {
+            "id": "cat_mxj76uw8_d06t8",
+            "name": "Category 1",
+            "questions": [
+              {
+                "id": "q_mxj76uw8_qyxbg",
+                "points": 400,
+                "clue": "Sample clue for Category 1 (200 pts)",
+                "answer": "Sample Answer 1",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj76uw8_lfogm",
+                "points": 800,
+                "clue": "Sample clue for Category 1 (400 pts)",
+                "answer": "Sample Answer 2",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj76uw8_xaqzv",
+                "points": 1200,
+                "clue": "Sample clue for Category 1 (600 pts)",
+                "answer": "Sample Answer 3",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj76uw8_962du",
+                "points": 1600,
+                "clue": "Sample clue for Category 1 (800 pts)",
+                "answer": "Sample Answer 4",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj77aes_az35j",
+                "points": 2000,
+                "clue": "New clue (1000 pts)",
+                "answer": "New answer",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              }
+            ]
+          },
+          {
+            "id": "cat_mxj76uw8_ldeti",
+            "name": "Category 2",
+            "questions": [
+              {
+                "id": "q_mxj76uw8_h2p55",
+                "points": 400,
+                "clue": "Sample clue for Category 2 (200 pts)",
+                "answer": "Sample Answer 1",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj76uw8_5xau4",
+                "points": 800,
+                "clue": "Sample clue for Category 2 (400 pts)",
+                "answer": "Sample Answer 2",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj76uw8_hn0yl",
+                "points": 1200,
+                "clue": "Sample clue for Category 2 (600 pts)",
+                "answer": "Sample Answer 3",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj76uw8_pv3t6",
+                "points": 1600,
+                "clue": "Sample clue for Category 2 (800 pts)",
+                "answer": "Sample Answer 4",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj77aes_t2zlv",
+                "points": 2000,
+                "clue": "New clue (1000 pts)",
+                "answer": "New answer",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              }
+            ]
+          },
+          {
+            "id": "cat_mxj76uw8_yl01q",
+            "name": "Category 3",
+            "questions": [
+              {
+                "id": "q_mxj76uw8_hxju2",
+                "points": 400,
+                "clue": "Sample clue for Category 3 (200 pts)",
+                "answer": "Sample Answer 1",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj76uw8_6vwcm",
+                "points": 800,
+                "clue": "Sample clue for Category 3 (400 pts)",
+                "answer": "Sample Answer 2",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj76uw8_jjz86",
+                "points": 1200,
+                "clue": "Sample clue for Category 3 (600 pts)",
+                "answer": "Sample Answer 3",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj76uw8_mtw0i",
+                "points": 1600,
+                "clue": "Sample clue for Category 3 (800 pts)",
+                "answer": "Sample Answer 4",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj77aes_17tut",
+                "points": 2000,
+                "clue": "New clue (1000 pts)",
+                "answer": "New answer",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              }
+            ]
+          },
+          {
+            "id": "cat_mxj76uw8_te361",
+            "name": "Category 4",
+            "questions": [
+              {
+                "id": "q_mxj76uw8_jxhg1",
+                "points": 400,
+                "clue": "Sample clue for Category 4 (200 pts)",
+                "answer": "Sample Answer 1",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj76uw8_sp1vo",
+                "points": 800,
+                "clue": "Sample clue for Category 4 (400 pts)",
+                "answer": "Sample Answer 2",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj76uw8_j0syu",
+                "points": 1200,
+                "clue": "Sample clue for Category 4 (600 pts)",
+                "answer": "Sample Answer 3",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj76uw8_mja57",
+                "points": 1600,
+                "clue": "Sample clue for Category 4 (800 pts)",
+                "answer": "Sample Answer 4",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              },
+              {
+                "id": "q_mxj77aes_he9xw",
+                "points": 2000,
+                "clue": "New clue (1000 pts)",
+                "answer": "New answer",
+                "dailyDouble": false,
+                "mediaType": "none",
+                "mediaUrl": "",
+                "answerMediaType": "none",
+                "answerMediaUrl": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "stage_mxj77vif_d6l3p",
+      "type": "single",
+      "data": {
+        "id": "sq_mxj77vif_lo0lz",
+        "title": "Final Jeopardy",
+        "clue": "Enter your final wager question prompt here...",
+        "answer": "Enter the correct answer here...",
+        "points": 1000,
+        "isFinalWager": true,
+        "mediaType": "none",
+        "mediaUrl": "",
+        "answerMediaType": "none",
+        "answerMediaUrl": ""
+      }
+    }
+  ]
+}
