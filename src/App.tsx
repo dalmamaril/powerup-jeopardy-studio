@@ -10,7 +10,8 @@ import {
 import {
   loadBuiltInCategories,
   loadBuiltInSavedRounds,
-  loadStarterDecks
+  loadStarterDecks,
+  mergeBuiltInCategories
 } from './data/loadLibrary';
 import {
   buildStartingPowers,
@@ -68,7 +69,6 @@ function getOrCreatePersistentRoomCode(): string {
       return saved;
     }
   } catch {}
-
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code = '';
   for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
@@ -126,14 +126,17 @@ export default function App() {
     catId: string;
     qId: string;
   } | null>(null);
+
   const [singleEditorTarget, setSingleEditorTarget] = useState<{
     deckId: string;
     stageId: string;
   } | null>(null);
+
   const [libraryModalTarget, setLibraryModalTarget] = useState<LibraryModalTarget | null>(null);
   const [manualScorePlayerId, setManualScorePlayerId] = useState<string | null>(null);
   const [hostSecretModalOpen, setHostSecretModalOpen] = useState(false);
   const [powersUsedModalOpen, setPowersUsedModalOpen] = useState(false);
+
   const [slotMachineModal, setSlotMachineModal] = useState<{
     title: string;
     badge: string;
@@ -141,6 +144,7 @@ export default function App() {
     statusText: string;
     accent: 'amber' | 'indigo';
   } | null>(null);
+
   const [confirmDialog, setConfirmDialog] = useState<{
     title: string;
     message: string;
@@ -161,10 +165,13 @@ export default function App() {
   const peerRef = useRef<Peer | null>(null);
   const connectionsRef = useRef<DataConnection[]>([]);
   const verifiedHostPeerIdsRef = useRef<Set<string>>(new Set());
+
   const claimedSeatsRef = useRef(claimedSeats);
   claimedSeatsRef.current = claimedSeats;
+
   const hostPinRef = useRef(hostSecretPin);
   hostPinRef.current = hostSecretPin;
+
   const [phoneState, setPhoneState] = useState<PhoneState>({
     roomCode: '',
     connected: false,
@@ -174,6 +181,7 @@ export default function App() {
     localSubmittedAnswer: '',
     localWager: 0
   });
+
   const [hostState, setHostState] = useState<{
     roomCode: string;
     hostPin: string;
@@ -191,6 +199,7 @@ export default function App() {
     reconnecting: false,
     snapshot: null
   });
+
   const phoneConnRef = useRef<DataConnection | null>(null);
   const hostConnRef = useRef<DataConnection | null>(null);
   const phoneReconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -223,7 +232,7 @@ export default function App() {
           setEditingDeckId(parsed.decks[0].id);
         }
         if (Array.isArray(parsed.questionFolders) && parsed.questionFolders.length) {
-          setQuestionFolders(parsed.questionFolders);
+          setQuestionFolders(mergeBuiltInCategories(parsed.questionFolders));
         }
         if (Array.isArray(parsed.savedRounds)) {
           setSavedRounds(parsed.savedRounds);
@@ -256,6 +265,7 @@ export default function App() {
       const g = gameRef.current;
       const cfg = configRef.current;
       const lp = lobbyPlayersRef.current;
+
       if (!g) {
         return {
           phase: 'lobby',
@@ -273,6 +283,7 @@ export default function App() {
           }))
         };
       }
+
       const ts = g.turnState;
       const hostSecrets =
         includeHostSecrets && g.activeClue && ts
@@ -351,6 +362,7 @@ export default function App() {
   useEffect(() => {
     broadcastSnapshot();
   }, [game, lobbyPlayers, config, claimedSeats, broadcastSnapshot]);
+
   const armPlayerPower = useCallback(
     (casterId: string, powerId: PowerId, targets: string[] = []) => {
       setGame((prev) => {
@@ -649,11 +661,9 @@ export default function App() {
       try {
         savedSession = JSON.parse(sessionStorage.getItem(PHONE_SESSION_KEY) || 'null');
       } catch {}
-
       const targetRoom = (roomParam || savedSession?.roomCode || '').toUpperCase();
       const restoredPlayerId =
         savedSession && savedSession.roomCode === targetRoom ? savedSession.selectedPlayerId : null;
-
       if (restoredPlayerId) {
         setPhoneState((prev) => ({
           ...prev,
@@ -675,14 +685,16 @@ export default function App() {
     try {
       const peer = new Peer(`puj-${code}`);
       peerRef.current = peer;
+
       peer.on('connection', (conn) => {
         connectionsRef.current.push(conn);
         conn.on('open', () => {
-          // Never send hostSecrets until this peer explicitly verifies the 4-digit Host PIN
           conn.send({ type: 'STATE_SYNC', snapshot: buildSnapshot(false) });
         });
+
         conn.on('data', (msg: any) => {
           if (!msg) return;
+
           if (msg.type === 'CLAIM_PLAYER') {
             const pid = String(msg.playerId || '');
             if (!pid) return;
@@ -701,6 +713,7 @@ export default function App() {
             });
             return;
           }
+
           if (msg.type === 'RELEASE_PLAYER') {
             const pid = String(msg.playerId || '');
             setClaimedSeats((prev) => {
@@ -714,6 +727,7 @@ export default function App() {
             });
             return;
           }
+
           if (msg.type === 'HOST_AUTH') {
             const ok = String(msg.pin || '') === hostPinRef.current;
             if (ok) {
@@ -725,7 +739,9 @@ export default function App() {
             }
             return;
           }
+
           if (!gameRef.current) return;
+
           if (msg.type === 'SUBMIT_ANSWER') {
             setGame((prev) =>
               prev && prev.turnState
@@ -812,6 +828,7 @@ export default function App() {
             });
           }
         });
+
         conn.on('close', () => {
           verifiedHostPeerIdsRef.current.delete(conn.peer);
           setClaimedSeats((prev) => {
@@ -824,6 +841,7 @@ export default function App() {
           connectionsRef.current = connectionsRef.current.filter((c) => c !== conn);
         });
       });
+
       peer.on('error', () => setRoomCode('OFFLINE'));
     } catch {
       setRoomCode('OFFLINE');
@@ -892,6 +910,7 @@ export default function App() {
     const isDDActive =
       clueObj.dailyDouble && baseGame.config.enableDailyDoubles && !clueObj.isFinalWager;
     const activeClue: ActiveClue = { ...clueObj, isDailyDoubleActive: isDDActive };
+
     const wagers: Record<string, number> = {};
     baseGame.players.forEach((p) => {
       if (isDDActive) {
@@ -932,7 +951,6 @@ export default function App() {
     const anyPrePower = baseGame.players.some(
       (p) => (p.powers.double || 0) > 0 || (p.powers.freeze || 0) > 0
     );
-
     if (anyPrePower) {
       return {
         ...baseGame,
@@ -975,7 +993,6 @@ export default function App() {
     }
 
     const nextGame: LiveGameState = { ...baseGame, stageIdx, players: updatedPlayers };
-
     if (stage.type === 'board') {
       return {
         ...nextGame,
@@ -1057,11 +1074,13 @@ export default function App() {
       const cat = stage.data.categories[cIdx];
       const q = cat.questions[rIdx];
       const tileKey = `${prev.stageIdx}_${cIdx}_${rIdx}`;
+
       const updated: LiveGameState = {
         ...prev,
         playedTiles: { ...prev.playedTiles, [tileKey]: true },
         highlightedTileKey: null
       };
+
       return buildClueStartState(updated, {
         id: q.id,
         stageIdx: prev.stageIdx,
@@ -1096,6 +1115,7 @@ export default function App() {
       };
       const resolved = resolveAllPowerClashes(cleaned);
       const totalLogs = resolved.resolutionLog.length;
+
       return {
         ...cleaned,
         phase: 'reveal',
@@ -1190,11 +1210,9 @@ export default function App() {
       setGame((prev) => (prev ? { ...prev, activePickerId: candidates[0].id } : prev));
       return;
     }
-
     const winner = candidates[Math.floor(Math.random() * candidates.length)];
     let ticks = 0;
     const totalTicks = 18;
-
     setSlotMachineModal({
       title: 'Choosing Next Tile Picker...',
       badge: '🎰 Picker Slot Machine',
@@ -1212,18 +1230,15 @@ export default function App() {
           ? {
               ...prev,
               currentLabel: current.name,
-              statusText: ticks >= totalTicks ? `🎉 ${winner.name} picks the next tile!` : subtitle
+              statusText: ticks >= totalTicks ? '★ Selected as Next Picker!' : subtitle
             }
           : null
       );
-
       if (ticks >= totalTicks) {
         clearInterval(timer);
-        SoundFX.correct();
-        setGame((prev) =>
-          prev ? { ...prev, activePickerId: winner.id, lastWinners: [winner.id] } : prev
-        );
-        setTimeout(() => setSlotMachineModal(null), 1250);
+        SoundFX.reveal();
+        setGame((prev) => (prev ? { ...prev, activePickerId: winner.id } : prev));
+        setTimeout(() => setSlotMachineModal(null), 1150);
       }
     }, 85);
   };
@@ -1233,6 +1248,7 @@ export default function App() {
     if (!g) return;
     const stage = g.deck.stages[g.stageIdx];
     if (stage.type !== 'board') return;
+
     const unplayed: Array<{ key: string; label: string }> = [];
     stage.data.categories.forEach((cat, cIdx) => {
       cat.questions.forEach((q, rIdx) => {
@@ -1242,6 +1258,7 @@ export default function App() {
         }
       });
     });
+
     if (!unplayed.length) {
       addToast('All tiles on this board have been played!', 'info');
       return;
@@ -1250,7 +1267,6 @@ export default function App() {
     const chosen = unplayed[Math.floor(Math.random() * unplayed.length)];
     let ticks = 0;
     const totalTicks = 18;
-
     setSlotMachineModal({
       title: 'Selecting Next Clue...',
       badge: '🎰 Tile Slot Machine',
@@ -1272,7 +1288,6 @@ export default function App() {
             }
           : null
       );
-
       if (ticks >= totalTicks) {
         clearInterval(timer);
         SoundFX.reveal();
@@ -1319,11 +1334,24 @@ export default function App() {
         @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 18px rgba(245, 158, 11, 0.35); } 50% { box-shadow: 0 0 32px rgba(245, 158, 11, 0.7); } }
         @keyframes shieldDeflect { 0% { transform: scale(0.85); opacity: 0; } 50% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
         .animate-pop { animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        .animate-glow { animation: pulseGlow 2s infinite; }
-        .animate-shield { animation: shieldDeflect 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
-        .tile-card { background: linear-gradient(145deg, #132240 0%, #0d172a 100%); border: 1px solid rgba(59, 130, 246, 0.25); transition: all 0.18s ease; }
-        .tile-card:hover:not(.tile-played) { transform: translateY(-2px); border-color: #fbbf24; box-shadow: 0 8px 20px -4px rgba(251, 191, 36, 0.22); }
-        .tile-highlighted { border: 2px solid #fbbf24 !important; box-shadow: 0 0 28px rgba(251, 191, 36, 0.55) !important; transform: scale(1.03); }
+        .animate-glow { animation: pulseGlow 2.2s infinite; }
+        .animate-shield { animation: shieldDeflect 0.45s ease-out forwards; }
+        .tile-card {
+          background: linear-gradient(165deg, #1d4ed8 0%, #1e3a8a 60%, #172554 100%);
+          border: 1px solid rgba(96, 165, 250, 0.35);
+          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+          transition: all 0.18s ease;
+        }
+        .tile-card:hover:not(.tile-played) {
+          transform: translateY(-3px) scale(1.015);
+          border-color: #fbbf24;
+          box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(251, 191, 36, 0.25);
+        }
+        .tile-highlighted {
+          border: 2px solid #fbbf24 !important;
+          box-shadow: 0 0 28px rgba(251, 191, 36, 0.75) !important;
+          transform: scale(1.04) !important;
+        }
       `}</style>
 
       <ToastList toasts={toasts} />
@@ -1554,11 +1582,11 @@ export default function App() {
 
       {slotMachineModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-          <div className="bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl w-full max-w-md p-6 text-center space-y-5 animate-pop">
-            <div className={`inline-block px-3.5 py-1 rounded-full border text-xs font-black uppercase tracking-widest ${slotMachineModal.accent === 'indigo' ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-300' : 'bg-amber-500/20 border-amber-500/40 text-amber-300'}`}>
+          <div className="bg-slate-900 border border-slate-700/80 rounded-3xl shadow-2xl w-full max-w-md p-7 text-center space-y-4 animate-pop">
+            <div className="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-black uppercase tracking-wider">
               {slotMachineModal.badge}
             </div>
-            <h3 className="text-xl font-black text-white">{slotMachineModal.title}</h3>
+            <h3 className="text-lg font-extrabold text-white">{slotMachineModal.title}</h3>
             <div className={`bg-slate-950 border-2 rounded-2xl p-6 shadow-inner ${slotMachineModal.accent === 'indigo' ? 'border-indigo-500/70' : 'border-amber-500/70'}`}>
               <div className="text-2xl sm:text-3xl font-black text-amber-400 tracking-tight">{slotMachineModal.currentLabel}</div>
             </div>

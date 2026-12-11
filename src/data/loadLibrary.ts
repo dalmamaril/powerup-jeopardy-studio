@@ -17,6 +17,18 @@ export function loadBuiltInCategories(): CategoryFolder[] {
   });
 }
 
+export function mergeBuiltInCategories(savedFolders: CategoryFolder[]): CategoryFolder[] {
+  const builtIn = loadBuiltInCategories();
+  const existingIds = new Set(savedFolders.map((f) => f.id));
+  const existingNames = new Set(savedFolders.map((f) => f.name.trim().toLowerCase()));
+
+  const missingFolders = builtIn.filter(
+    (b) => !existingIds.has(b.id) && !existingNames.has(b.name.trim().toLowerCase())
+  );
+
+  return missingFolders.length > 0 ? [...savedFolders, ...missingFolders] : savedFolders;
+}
+
 export function loadStarterDecks(): GameDeck[] {
   return [starterDeckJson as GameDeck];
 }
