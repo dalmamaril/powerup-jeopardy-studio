@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { uid } from '../../constants/powers';
 import {
   normalizeFolderQuestion,
@@ -9,11 +9,15 @@ import { SoundFX } from '../../engine/soundFX';
 import type {
   CategoryFolder,
   GameDeck,
+  MediaAttachment,
   QuestionItem,
   SavedRoundTemplate,
   ToastMessage
 } from '../../types/trivia';
 import type { LibraryModalTarget } from './DeckStudioView';
+import { MediaField } from './MediaField';
+
+const NO_MEDIA: MediaAttachment = { type: 'none', url: '' };
 
 export function UnifiedLibraryModal({
   decks,
@@ -53,6 +57,11 @@ export function UnifiedLibraryModal({
   const [newClue, setNewClue] = useState('');
   const [newAnswer, setNewAnswer] = useState('');
   const [newTags, setNewTags] = useState('');
+  const [newClueMedia, setNewClueMedia] = useState<MediaAttachment>(NO_MEDIA);
+  const [newAnswerMedia, setNewAnswerMedia] = useState<MediaAttachment>(NO_MEDIA);
+  const [editingQuestionId, setEditingQuestionId] = useState<string | null>(null);
+  const [formUploading, setFormUploading] = useState({ clue: false, answer: false });
+
   const [selectedRandomFolderIds, setSelectedRandomFolderIds] = useState<string[]>(() =>
     questionFolders.map((f) => f.id)
   );
@@ -236,6 +245,33 @@ export function UnifiedLibraryModal({
     addToast(`Created "${clean}"!`, 'success');
   };
 
+  const resetQuestionForm = () => {
+    setNewClue('');
+    setNewAnswer('');
+    setNewTags('');
+    setNewClueMedia(NO_MEDIA);
+    setNewAnswerMedia(NO_MEDIA);
+    setEditingQuestionId(null);
+  };
+
+  // An edit belongs to the category it was opened in; switching categories closes it.
+  useEffect(() => {
+    if (!editingQuestionId) return;
+    resetQuestionForm();
+    setShowAddForm(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeFolderId]);
+
+  const startEditingQuestion = (fq: QuestionItem) => {
+    setNewClue(fq.clue);
+    setNewAnswer(fq.answer);
+    setNewTags((fq.tags || []).join(', '));
+    setNewClueMedia(fq.clueMedia || NO_MEDIA);
+    setNewAnswerMedia(fq.answerMedia || NO_MEDIA);
+    setEditingQuestionId(fq.id);
+    setShowAddForm(true);
+  };
+
   const handleAddQuestionToFolder = () => {
     if (!activeFolder || !newClue.trim() || !newAnswer.trim()) {
       addToast('Enter both a question and an answer.', 'warning');
@@ -243,23 +279,32 @@ export function UnifiedLibraryModal({
     }
     const qEntry = normalizeFolderQuestion(
       {
+        id: editingQuestionId || undefined,
         category: activeFolder.name,
         clue: newClue.trim(),
         answer: newAnswer.trim(),
-        tags: newTags
+        tags: newTags,
+        clueMedia: newClueMedia.url ? newClueMedia : NO_MEDIA,
+        answerMedia: newAnswerMedia.url ? newAnswerMedia : NO_MEDIA
       },
       activeFolder.name
     );
+    const isEdit = !!editingQuestionId;
     setQuestionFolders((prev) =>
       prev.map((f) =>
-        f.id === activeFolder.id ? { ...f, questions: [...f.questions, qEntry] } : f
+        f.id !== activeFolder.id
+          ? f
+          : {
+              ...f,
+              questions: isEdit
+                ? f.questions.map((x) => (x.id === qEntry.id ? qEntry : x))
+                : [...f.questions, qEntry]
+            }
       )
     );
-    setNewClue('');
-    setNewAnswer('');
-    setNewTags('');
+    resetQuestionForm();
     setShowAddForm(false);
-    addToast(`Added question to "${activeFolder.name}"!`, 'success');
+    addToast(isEdit ? 'Question updated!' : `Added question to "${activeFolder.name}"!`, 'success');
   };
 
   const applyFolderToBoard = (folder: CategoryFolder, replaceCatId: string | null = null) => {
@@ -621,7 +666,10 @@ export function UnifiedLibraryModal({
                           </button>
                         )}
                         <button
-                          onClick={() => setShowAddForm((prev) => !prev)}
+                          onClick={() => {
+                            resetQuestionForm();
+                            setShowAddForm((prev) => !prev);
+                          }}
                           className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black"
                         >
                           {showAddForm ? 'Cancel' : '+ Add Question'}
@@ -631,6 +679,9 @@ export function UnifiedLibraryModal({
 
                     {showAddForm && (
                       <div className="bg-slate-950 border border-emerald-500/40 rounded-2xl p-3.5 space-y-2.5 animate-pop">
+                        {editingQuestionId && (
+                          <div className="text-[11px] font-bold text-emerald-300">✏️ Editing question</div>
+                        )}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           <input
                             type="text"
@@ -647,6 +698,27 @@ export function UnifiedLibraryModal({
                             className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-emerald-300"
                           />
                         </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                          <MediaField
+                            compact
+                            label="Question Media"
+                            type={newClueMedia.type}
+                            url={newClueMedia.url}
+                            onChange={(type, url) => setNewClueMedia({ type, url })}
+                            onUploadingChange={(busy) => setFormUploading((prev) => ({ ...prev, clue: busy }))}
+                            addToast={addToast}
+                          />
+                          <MediaField
+                            compact
+                            label="Answer Media"
+                            accent="text-emerald-400"
+                            type={newAnswerMedia.type}
+                            url={newAnswerMedia.url}
+                            onChange={(type, url) => setNewAnswerMedia({ type, url })}
+                            onUploadingChange={(busy) => setFormUploading((prev) => ({ ...prev, answer: busy }))}
+                            addToast={addToast}
+                          />
+                        </div>
                         <div className="flex items-center gap-2">
                           <input
                             type="text"
@@ -657,9 +729,14 @@ export function UnifiedLibraryModal({
                           />
                           <button
                             onClick={handleAddQuestionToFolder}
-                            className="px-4 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black"
+                            disabled={formUploading.clue || formUploading.answer}
+                            className="px-4 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black disabled:opacity-50 disabled:cursor-wait"
                           >
-                            Save
+                            {formUploading.clue || formUploading.answer
+                              ? 'Uploading…'
+                              : editingQuestionId
+                              ? 'Save Changes'
+                              : 'Save'}
                           </button>
                         </div>
                       </div>
@@ -693,6 +770,16 @@ export function UnifiedLibraryModal({
                                 <span className="text-[11px] text-emerald-400 font-semibold">
                                   ✓ {fq.answer}
                                 </span>
+                                {fq.clueMedia?.type && fq.clueMedia.type !== 'none' && fq.clueMedia.url && (
+                                  <span className="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 text-[10px]">
+                                    {fq.clueMedia.type === 'image' ? '🖼️' : fq.clueMedia.type === 'audio' ? '🔊' : '🎬'} clue
+                                  </span>
+                                )}
+                                {fq.answerMedia?.type && fq.answerMedia.type !== 'none' && fq.answerMedia.url && (
+                                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px]">
+                                    {fq.answerMedia.type === 'image' ? '🖼️' : fq.answerMedia.type === 'audio' ? '🔊' : '🎬'} answer
+                                  </span>
+                                )}
                                 {(fq.tags || []).map((tag, tIdx) => (
                                   <span
                                     key={tIdx}
@@ -703,6 +790,13 @@ export function UnifiedLibraryModal({
                                 ))}
                               </div>
                             </div>
+                            <button
+                              onClick={() => startEditingQuestion(fq)}
+                              className="text-slate-500 hover:text-amber-300 text-xs shrink-0 ml-auto"
+                              title="Edit question & media"
+                            >
+                              ✏️
+                            </button>
                             <button
                               onClick={() =>
                                 requestConfirm({

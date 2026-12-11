@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { uid } from '../../constants/powers';
 import { normalizeFolderQuestion } from '../../engine/importers';
 import { SoundFX } from '../../engine/soundFX';
+import { MediaField } from './MediaField';
 import type { CategoryFolder, GameDeck, ToastMessage } from '../../types/trivia';
 
 export function TileEditorModal({
@@ -30,6 +31,7 @@ export function TileEditorModal({
 
   const [form, setForm] = useState(() => (q ? { ...q } : null));
   const [selectedFolderId, setSelectedFolderId] = useState(() => questionFolders[0]?.id || '');
+  const [uploading, setUploading] = useState({ clue: false, answer: false });
   if (!q || !form) return null;
 
   const pullRandomFromFolder = (folderId: string) => {
@@ -205,6 +207,15 @@ export function TileEditorModal({
           />
         </div>
 
+        <MediaField
+          label="Question Media (shown with the clue)"
+          type={form.mediaType || 'none'}
+          url={form.mediaUrl || ''}
+          onChange={(mediaType, mediaUrl) => setForm((prev) => (prev ? { ...prev, mediaType, mediaUrl } : prev))}
+          onUploadingChange={(busy) => setUploading((prev) => ({ ...prev, clue: busy }))}
+          addToast={addToast}
+        />
+
         <div>
           <label className="text-xs font-bold text-emerald-400 block mb-1">Correct Answer</label>
           <input
@@ -215,6 +226,18 @@ export function TileEditorModal({
           />
         </div>
 
+        <MediaField
+          label="Answer Media (shown on reveal)"
+          accent="text-emerald-400"
+          type={form.answerMediaType || 'none'}
+          url={form.answerMediaUrl || ''}
+          onChange={(answerMediaType, answerMediaUrl) =>
+            setForm((prev) => (prev ? { ...prev, answerMediaType, answerMediaUrl } : prev))
+          }
+          onUploadingChange={(busy) => setUploading((prev) => ({ ...prev, answer: busy }))}
+          addToast={addToast}
+        />
+
         <div className="flex justify-end gap-2 pt-2">
           <button
             onClick={onClose}
@@ -224,9 +247,10 @@ export function TileEditorModal({
           </button>
           <button
             onClick={handleSave}
-            className="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-black"
+            disabled={uploading.clue || uploading.answer}
+            className="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-black disabled:opacity-50 disabled:cursor-wait"
           >
-            Save Clue
+            {uploading.clue || uploading.answer ? 'Uploading…' : 'Save Clue'}
           </button>
         </div>
       </div>
@@ -257,6 +281,7 @@ export function SingleEditorModal({
   const sq = stage?.type === 'single' ? stage.data : null;
   const [form, setForm] = useState(() => (sq ? { ...sq } : null));
   const [selectedFolderId, setSelectedFolderId] = useState(() => questionFolders[0]?.id || '');
+  const [uploading, setUploading] = useState({ clue: false, answer: false });
 
   if (!sq || !form) return null;
 
@@ -429,6 +454,15 @@ export function SingleEditorModal({
           />
         </div>
 
+        <MediaField
+          label="Question Media (shown with the clue)"
+          type={form.mediaType || 'none'}
+          url={form.mediaUrl || ''}
+          onChange={(mediaType, mediaUrl) => setForm((prev) => (prev ? { ...prev, mediaType, mediaUrl } : prev))}
+          onUploadingChange={(busy) => setUploading((prev) => ({ ...prev, clue: busy }))}
+          addToast={addToast}
+        />
+
         <div>
           <label className="text-xs font-bold text-emerald-400 block mb-1">Correct Answer</label>
           <input
@@ -439,6 +473,18 @@ export function SingleEditorModal({
           />
         </div>
 
+        <MediaField
+          label="Answer Media (shown on reveal)"
+          accent="text-emerald-400"
+          type={form.answerMediaType || 'none'}
+          url={form.answerMediaUrl || ''}
+          onChange={(answerMediaType, answerMediaUrl) =>
+            setForm((prev) => (prev ? { ...prev, answerMediaType, answerMediaUrl } : prev))
+          }
+          onUploadingChange={(busy) => setUploading((prev) => ({ ...prev, answer: busy }))}
+          addToast={addToast}
+        />
+
         <div className="flex justify-end gap-2 pt-2">
           <button
             onClick={onClose}
@@ -448,9 +494,10 @@ export function SingleEditorModal({
           </button>
           <button
             onClick={handleSave}
-            className="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-black"
+            disabled={uploading.clue || uploading.answer}
+            className="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-black disabled:opacity-50 disabled:cursor-wait"
           >
-            Save Question
+            {uploading.clue || uploading.answer ? 'Uploading…' : 'Save Question'}
           </button>
         </div>
       </div>

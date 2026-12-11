@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// Question media for Power-Up Jeopardy.
+// Uploads are limited to signed-in hosts on the same Firestore allowlist used by firestore.rules
+// (/allowedUsers/{lowercased email}). Files are images, audio or video, at most 100 MB.
+// The game loads media through download URLs (which carry their own access token),
+// so players' phones and the stage screen don't need these rules to allow reads.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isEditor() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && firestore.exists(/databases/(default)/documents/allowedUsers/$(request.auth.token.email.lower()));
+    }
+
+    match /media/{fileName} {
+      allow read: if isEditor();
+      allow create, update: if isEditor()
+        && request.resource.size < 100 * 1024 * 1024
+        && request.resource.contentType.matches('(image|audio|video)/.*');
+      allow delete: if isEditor();
+    }
+
+    // Everything else is closed.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

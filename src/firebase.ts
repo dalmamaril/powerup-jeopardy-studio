@@ -6,6 +6,7 @@ import {
   persistentMultipleTabManager,
   type Firestore
 } from 'firebase/firestore';
+import { getStorage, type FirebaseStorage } from 'firebase/storage';
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -24,6 +25,7 @@ export const firebaseEnabled = Boolean(
 let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
 let db: Firestore | null = null;
+let storage: FirebaseStorage | null = null;
 
 if (firebaseEnabled) {
   app = initializeApp(firebaseConfig);
@@ -34,9 +36,11 @@ if (firebaseEnabled) {
     // Cache in IndexedDB so the library loads instantly and edits queue up while offline.
     localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
   });
+  // Question media uploads; needs VITE_FIREBASE_STORAGE_BUCKET.
+  if (firebaseConfig.storageBucket) storage = getStorage(app);
 }
 
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-export { app, auth, db };
+export { app, auth, db, storage };

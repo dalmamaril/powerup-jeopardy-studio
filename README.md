@@ -32,3 +32,13 @@ Game settings and the lobby player list stay per-device in localStorage. Phones 
 New built-in content: drop a deck JSON (anything with a `stages` array) into `src/data/` or a category JSON into `src/data/categories/`, then run `npm run seed` again.
 
 Without the env vars the app runs in localStorage-only mode as before.
+
+## Question Media Uploads (Firebase Storage)
+Clue and answer editors (board tiles, single/final questions, and category questions) have a media picker:
+choose Image / Audio / Video, paste a URL (YouTube, any https link, or `/media/...` files in `public/`), or upload a file (max 100 MB).
+
+Uploads go to Firebase Storage under `media/`, limited to the same `allowedUsers` hosts by `storage.rules`.
+
+1. Firebase console → upgrade the project to the **Blaze** plan (required for Storage; normal party-game usage stays within the free allowance).
+2. **Build → Storage → Get started**, then open **Rules**, paste `storage.rules` and publish. Accept the prompt to let Storage rules read Firestore (needed for the allowlist check).
+3. Make sure `VITE_FIREBASE_STORAGE_BUCKET` is set in `.env.local` and in Vercel.
